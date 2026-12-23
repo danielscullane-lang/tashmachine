@@ -8,7 +8,7 @@ if (!/^\d{6}$/.test(pin)) { console.error('Set TASH_PIN to the six-digit PIN.');
 
 const box = {};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'lessons.js'), 'utf8'), box);
-const text = JSON.stringify({ CATS: box.CATS, LESSONS: box.LESSONS });
+const text = JSON.stringify({ CATS: box.CATS, LESSONS: box.LESSONS, TICKETS: box.TICKETS });
 
 const iterations = 2000000, salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
 const key = crypto.pbkdf2Sync(pin, salt, iterations, 32, 'sha256');

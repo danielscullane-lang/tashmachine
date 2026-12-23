@@ -19,6 +19,7 @@
   --line:light-dark(#d5d9ea,#2c3869);--card:light-dark(#ffffff,#141d44);
   --navy:#14204a;--teal:#0d9488;--purple:#6d3fc4;
   --tealtext:light-dark(#0b766d,#5fd6c9);--purpletext:light-dark(#5b30ad,#bda2f5);
+  --fig:light-dark(#8f9ac9,#a5b0de);--far:light-dark(#c3cae4,#4a5690);--leg:light-dark(#2f3c74,#6a78b8);
   --tealpale:light-dark(#dcf3f0,#123f4a);--purplepale:light-dark(#ebe3fa,#2e2560)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -48,6 +49,10 @@ a{color:var(--tealtext)}
 .keys .word{font-size:16px;background:none}
 .keys button:disabled{opacity:.45;cursor:default}
 
+/* 18 badge */
+.age{display:inline-flex;align-items:center;gap:10px;margin-top:22px;color:#cbd2ee;font-size:15px}
+.age svg{width:58px;height:58px;display:block}
+
 /* Home */
 .hero{background:var(--navy);color:#fff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px 48px;align-items:center;padding-block:clamp(24px,4vw,48px)}
@@ -60,8 +65,14 @@ a{color:var(--tealtext)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:10px;font-weight:600;background:var(--teal);color:#fff}
 .btn.teal{background:#0b7a70}.btn.purple{background:var(--purple)}
 .btn.line{background:none;color:var(--ink);border:2px solid var(--line)}
+.tabs{background:var(--navy)}
+.tabs .wrap{display:flex;gap:8px;padding-top:14px}
+.tabs a{flex:1 1 0;max-width:260px;min-height:60px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;color:#cbd2ee;font-weight:600;line-height:1.2;text-decoration:none;border-bottom:4px solid #2c3869}
+.tabs [aria-current]{color:#fff;border-color:#5fd6c9}.tabs a+a[aria-current]{border-color:#b99af2}
+.tabs svg{width:40px;height:40px;flex:none}
 .hero .btn{margin-top:22px;background:#fff;color:var(--navy);text-decoration:none}
-.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px;padding-block:clamp(28px,4vw,52px)}
+.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.lists{padding-block:clamp(28px,4vw,52px)}
 .lists h2{font-size:28px}
 .lists section>p{margin:6px 0 14px;color:var(--soft)}
 .row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
@@ -73,6 +84,18 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:15px}
 footer .wrap{padding-block:22px 36px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
 footer p{margin:0;max-width:62ch}
 footer button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+
+/* Tickets */
+.tix{padding-block:0 clamp(28px,4vw,52px)}
+.tix h2{font-size:28px}.tix>p{margin:6px 0 16px;color:var(--soft);max-width:62ch}
+.tix ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.ticket{background:var(--navy);color:#fff;border-radius:12px;padding:18px 22px;text-align:left;display:flex;flex-direction:column;gap:6px;
+  -webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) 0/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) 100%/51% 100% no-repeat;
+  mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) 0/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) 100%/51% 100% no-repeat}
+.ticket b{font-size:20px;line-height:1.2}.ticket span{color:#cbd2ee;font-size:15px;line-height:1.45}
+.ticket button{align-self:flex-start;min-height:44px;margin-top:auto;color:#5fd6c9;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ticket.used{opacity:.6}.ticket.used b{text-decoration:line-through}
+.win .ticket{max-width:360px;margin:0 auto 24px}.win .ticket span{margin:0}
 
 /* Lesson */
 .top{color:#fff}
@@ -98,6 +121,45 @@ footer button{min-height:44px;text-decoration:underline;text-underline-offset:3p
 .part ul li::before{content:"";position:absolute;left:7px;top:9px;width:10px;height:10px;background:var(--c);transform:rotate(45deg);border-radius:1px}
 .part ol li{counter-increment:n}
 .part ol li::before{content:counter(n);position:absolute;left:0;top:2px;width:23px;height:23px;border-radius:5px;background:var(--pale);color:var(--ink);font-weight:800;font-size:14px;line-height:23px;text-align:center}
+figure{margin:22px 0;max-width:560px}
+figure svg,.act svg.pic{overflow:visible;width:100%;height:auto;display:block}
+figcaption{color:var(--soft);font-size:15px;margin-top:8px}
+svg text{font-family:inherit}
+.dot{cursor:pointer}.dot circle{fill:var(--card);stroke:var(--ink);stroke-width:2.5}.dot.on circle{fill:var(--ink);stroke:var(--card)}
+.dot text{fill:var(--ink);font-weight:800}.dot.on text{fill:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);font-size:16px;font-weight:600;line-height:1.25}
+.chips [aria-pressed=true]{border-color:var(--c);background:var(--pale)}
+.say{margin:12px 0 0;min-height:1.6em}
+.you{border-radius:12px;background:var(--pale);padding:16px 20px 4px;margin:22px 0;max-width:66ch}
+.you h3,.act h3{font-size:19px;margin:0 0 8px;line-height:1.25}
+.you p{margin:0 0 12px}
+.act{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:18px 20px;margin:22px 0;max-width:66ch}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:6px 0}
+.field output{font-weight:800}
+.field input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--c);cursor:pointer}
+.small{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.small label{font-size:15px;color:var(--soft)}
+.small input{width:100%;min-height:44px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:6px 8px}
+.outs{margin:12px 0 0;border-top:1px solid var(--line)}
+.outs div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.outs dt,.outs dd{margin:0}.outs dd{font-weight:800;white-space:nowrap}
+.note{color:var(--soft);font-size:15px;margin:10px 0 0}
+.pace{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;align-items:center}
+.pace svg{width:130px;height:130px;display:block;overflow:visible}
+.pace path{transform-origin:50px 50px;transition:transform linear}
+.pace p{margin:0 0 10px}.pace .now{font-weight:800;font-size:20px;line-height:1.25;min-height:2.5em;margin:0}
+.flips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.flips button{min-height:104px;padding:12px 14px;border-radius:10px;background:var(--pale);font-weight:600;line-height:1.35}
+.flips [aria-pressed=true]{background:var(--navy);color:#fff;font-weight:400}
+.tick{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;line-height:1.35}
+.tick input{width:22px;height:22px;flex:none;accent-color:var(--c);margin:0}
+.weeks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0 6px}
+.weeks button{min-height:44px;border-radius:8px;border:2px solid var(--line);text-align:center;font-weight:600;font-size:16px}
+.weeks .easy{border-style:dashed}.weeks .full{background:var(--c);border-color:var(--c);color:var(--card)}
+.weeks [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.act ul.moves{margin:4px 0 12px}.act h4{margin:14px 0 4px;font-size:17px}
 .timer{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:20px 36px;align-items:center}
 .timer svg{width:100%;max-width:250px;margin-inline:auto;display:block}
 .timer .now{font-size:24px;font-weight:800;line-height:1.2;margin:0}
@@ -116,13 +178,13 @@ details p{margin:0;padding:0 16px 14px}
 .nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
 .nav .wrap{max-width:820px;display:flex;justify-content:space-between;gap:12px;padding-block:12px}
 .win{text-align:center;padding-block:20px}
-.win svg{width:min(210px,56vw);display:block;margin:0 auto 18px;animation:pop .5s ease-out}
+.win>svg{width:min(210px,56vw);display:block;margin:0 auto 18px;animation:pop .5s ease-out}
 .win p{color:var(--soft);margin:10px auto 22px;max-width:44ch}
 .win .acts{justify-content:center}
 @keyframes pop{from{transform:scale(.4) rotate(-30deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.win svg,.pips.no{animation:none}}
+@media(prefers-reduced-motion:reduce){.win>svg,.pips.no{animation:none}}
 @media(max-width:760px){
-  .hero .wrap,.lists{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap,.rows{grid-template-columns:minmax(0,1fr)}
   .hero .btn{margin-top:16px}
   .timer{grid-template-columns:minmax(0,1fr)}
   .timer svg{max-width:210px}
@@ -140,17 +202,22 @@ details p{margin:0;padding:0 16px 14px}
     <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
     <button type="button" class="word" data-k="clear">Clear</button><button type="button" data-k="0">0</button><button type="button" class="word" data-k="del">Delete</button>
   </div>
+  <div class="age"><svg viewBox="0 0 100 100" role="img" aria-label="18, adults only"><circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="43.5" fill="#d3122a"/><text x="49" y="52" fill="#fff" font-size="50" font-weight="800" letter-spacing="-2" text-anchor="middle" dominant-baseline="central">18</text></svg><span>Adults only</span></div>
 </div></main>
 <div id="home" hidden>
+  <nav class="tabs" aria-label="Lesson sets"><div class="wrap" id="tabs">
+    <a href="#home">General Training</a>
+    <a href="#b" aria-label="18, adults only"><svg viewBox="0 0 100 100" role="img" aria-label="18, adults only"><circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="43.5" fill="#d3122a"/><text x="49" y="52" fill="#fff" font-size="50" font-weight="800" letter-spacing="-2" text-anchor="middle" dominant-baseline="central">18</text></svg><span>Adults only</span></a>
+  </div></nav>
   <header class="hero"><div class="wrap">
     <div>
       <h1>Tashmachine</h1>
-      <p>Twenty lessons of about five minutes each. Finish one and its diamond fills in.</p>
+      <p>Short lessons of about five minutes each. Finish one and its diamond fills in.</p>
       <a class="btn" id="next" href="#">Start</a>
     </div>
     <svg class="ring" id="ring" viewBox="0 0 400 400" role="group" aria-label="Progress ring, one diamond for each lesson"></svg>
   </div></header>
-  <main class="wrap lists" id="lists"></main>
+  <main><div class="wrap lists" id="lists"></div><section class="wrap tix" id="tix"></section></main>
   <footer><div class="wrap">
     <p>General information for adults. It doesn't replace advice from a GP or physio. Progress is saved in this browser only.</p>
     <button id="lock" type="button">Lock now</button>
@@ -167,12 +234,17 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* Filled in from lessons.locked.js once the PIN is right. */
-let CATS = {}, LESSONS = [], open = false;
+let CATS = {}, LESSONS = [], TICKETS = null, open = false, tab = 'leisure';
 
 /* Progress: { a1: times finished, b3: ... }. Neutral keys, so saved data and links don't name lessons. */
 let done = {};
 try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+/* Ticks, scores and used tickets, under neutral keys such as a4.2 */
+const NKEY = 'tashmachine-notes';
+let notes = {};
+try { notes = JSON.parse(localStorage.getItem(NKEY)) || {}; } catch (e) {}
+const note = (k, v) => { notes[k] = v; try { localStorage.setItem(NKEY, JSON.stringify(notes)); } catch (e) {} };
 const byCat = c => LESSONS.filter(l => l.cat === c);
 const ref = l => 'ab'[Object.keys(CATS).indexOf(l.cat)] + num(l);
 const num = l => byCat(l.cat).indexOf(l) + 1;
@@ -193,40 +265,201 @@ function gem(l, on, dark, label) {
   return body + `<text x="50" y="51" fill="${ink}" font-size="27" font-weight="800" text-anchor="middle" dominant-baseline="central">${text}</text>`;
 }
 
+/* The home page shows one tab at a time, so neither set's titles appear in the other. */
+const total = () => LESSONS.filter(l => done[ref(l)]).length;
 function drawHome() {
-  const count = LESSONS.filter(l => done[ref(l)]).length;
-  let s = '';
-  [['leisure', 164, 66], ['pleasure', 97, 52]].forEach(([c, r, size]) => {
-    byCat(c).forEach((l, i, all) => {
-      const a = -Math.PI / 2 + i * 2 * Math.PI / all.length;
-      const x = 200 + r * Math.cos(a) - size / 2, y = 200 + r * Math.sin(a) - size / 2;
-      s += `<a href="#${ref(l)}" aria-label="${esc(l.title)}${done[ref(l)] ? ', finished' : ''}"><title>${esc(l.title)}</title>
-        <svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" viewBox="0 0 100 100">${gem(l, done[ref(l)], true)}</svg></a>`;
-    });
-  });
-  s += `<text x="200" y="196" fill="#fff" font-size="42" font-weight="800" text-anchor="middle">${count}</text>
-        <text x="200" y="220" fill="#cbd2ee" font-size="17" text-anchor="middle">of ${LESSONS.length}</text>`;
-  $('ring').innerHTML = s;
+  const all = byCat(tab), count = all.filter(l => done[ref(l)]).length;
+  [...$('tabs').children].forEach((t, i) => i === (tab === 'leisure' ? 0 : 1) ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+  $('ring').innerHTML = all.map((l, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / all.length, size = 76;
+    const x = 200 + 152 * Math.cos(a) - size / 2, y = 200 + 152 * Math.sin(a) - size / 2;
+    return `<a href="#${ref(l)}" aria-label="${esc(l.title)}${done[ref(l)] ? ', finished' : ''}"><title>${esc(l.title)}</title>
+      <svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" viewBox="0 0 100 100">${gem(l, done[ref(l)], true)}</svg></a>`;
+  }).join('') + `<text x="200" y="204" fill="#fff" font-size="60" font-weight="800" text-anchor="middle">${count}</text>
+    <text x="200" y="234" fill="#cbd2ee" font-size="20" text-anchor="middle">of ${all.length}</text>`;
 
-  const next = LESSONS.find(l => !done[ref(l)]);
-  $('next').href = '#' + ref(next || LESSONS[0]);
+  const next = all.find(l => !done[ref(l)]);
+  $('next').href = '#' + ref(next || all[0]);
   $('next').textContent = !next ? 'Ring closed. Go round again' : count ? 'Next: ' + next.title : 'Start with lesson 1';
 
-  $('lists').innerHTML = Object.keys(CATS).map(c => `<section class="${c}c"><h2>${CATS[c].name}</h2><p>${CATS[c].blurb}</p>` +
-    byCat(c).map(l => `<a class="row" href="#${ref(l)}"><svg viewBox="0 0 100 100" aria-hidden="true">${gem(l, done[ref(l)])}</svg>
-      <div><b>${esc(l.title)}</b><span>${esc(l.desc)}</span></div></a>`).join('') + '</section>').join('');
+  $('lists').innerHTML = `<section class="${tab}c"><h2>${CATS[tab].name}</h2><p>${CATS[tab].blurb}</p><div class="rows">` +
+    all.map(l => `<a class="row" href="#${ref(l)}"><svg viewBox="0 0 100 100" aria-hidden="true">${gem(l, done[ref(l)])}</svg>
+      <div><b>${esc(l.title)}</b><span>${esc(l.desc)}</span></div></a>`).join('') + '</div></section>';
+
+  $('tix').hidden = tab === 'leisure';
+  if (tab === 'leisure') { $('tix').innerHTML = ''; return; }
+  const won = TICKETS.list.filter(t => total() >= t[0]);
+  $('tix').innerHTML = `<h2>${esc(TICKETS.name)}</h2><p>${esc(TICKETS.blurb)}</p>` + (won.length
+    ? '<ul>' + won.map(t => `<li class="ticket ${notes['t' + t[0]] ? 'used' : ''}"><b>${esc(t[1])}</b><span>${esc(t[2])}</span><button type="button" data-t="${t[0]}">${notes['t' + t[0]] ? 'Used. Put it back' : 'Mark as used'}</button></li>`).join('') + '</ul>'
+    : `<p>${esc(TICKETS.empty)}</p>`);
 }
+$('tix').onclick = e => {
+  const b = e.target.closest('[data-t]');
+  if (!b) return;
+  note('t' + b.dataset.t, !notes['t' + b.dataset.t]);
+  drawHome();
+  $('tix').querySelector(`[data-t="${b.dataset.t}"]`).focus({ preventScroll: true });
+};
+
+/* Pictures and activities. Each function fills one box on a reading page. */
+let beats = [];
+const quiet = () => { beats.forEach(clearInterval); beats = []; };
+const chips = (list, on) => `<div class="chips">${list.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${i === on}">${esc(t)}</button>`).join('')}</div>`;
+const press1 = (box, i) => box.querySelectorAll('[data-i]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i));
+const tickRow = (k, t) => `<label class="tick"><input type="checkbox" data-k="${k}" ${notes[k] ? 'checked' : ''}><span>${esc(t)}</span></label>`;
+
+function picture(box, p) {
+  box.innerHTML = p.svg + (p.cap ? `<figcaption>${esc(p.cap)}</figcaption>` : '');
+  if (!p.spots) return;
+  const pic = box.querySelector('svg');
+  pic.removeAttribute('role');
+  pic.insertAdjacentHTML('beforeend', p.spots.map((s, i) => `<g class="dot" data-i="${i}"><circle cx="${s[0]}" cy="${s[1]}" r="13"/><text x="${s[0]}" y="${s[1] + 1}" font-size="15" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`).join(''));
+  box.insertAdjacentHTML('beforeend', chips(p.spots.map((s, i) => (i + 1) + '. ' + s[2])) + '<p class="say" role="status"></p>');
+  box.onclick = e => {
+    const b = e.target.closest('[data-i]');
+    if (!b) return;
+    const i = +b.dataset.i;
+    press1(box.querySelector('.chips'), i);
+    pic.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('on', k === i));
+    box.querySelector('.say').textContent = p.spots[i][3];
+  };
+}
+
+const ACTS = {
+  pick(box, a) {
+    box.innerHTML += chips(a.opts.map(o => o[0])) + '<p class="say" role="status"></p>';
+    box.onclick = e => { const b = e.target.closest('[data-i]'); if (b) { press1(box, +b.dataset.i); box.querySelector('.say').textContent = a.opts[b.dataset.i][1]; } };
+  },
+  flip(box, a) {
+    box.innerHTML += `<div class="flips">${a.cards.map((c, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(c[0])}</button>`).join('')}</div>`;
+    box.onclick = e => {
+      const b = e.target.closest('[data-i]');
+      if (!b) return;
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on);
+      b.textContent = a.cards[b.dataset.i][on ? 1 : 0];
+    };
+  },
+  ticks(box, a, key) {
+    box.innerHTML += a.items.map((t, i) => tickRow(key + '.' + i, t)).join('');
+    box.onchange = e => note(e.target.dataset.k, e.target.checked);
+  },
+  calc(box, a) {
+    const v = {};
+    a.ins.forEach(f => { v[f[0]] = f[5]; });
+    const shown = (x, u) => !u ? String(x) : x + ' ' + (+x === 1 ? u.replace('glasses', 'glass').replace(/([a-z])s$/, (m, c) => c === 's' ? m : c) : u);
+    box.innerHTML += (a.small
+      ? `<div class="small">${a.ins.map(f => `<label>${f[1]}<input type="number" inputmode="decimal" data-f="${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${f[5]}"></label>`).join('')}</div>`
+      : a.ins.map(f => `<label class="field"><span>${esc(f[1])}</span><output></output><input type="range" data-f="${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${f[5]}"></label>`).join('')) +
+      '<dl class="outs"></dl>' + (a.bands ? '<p class="say" role="status"></p>' : '') + (a.note ? `<p class="note">${esc(a.note)}</p>` : '');
+    const draw = () => {
+      const sum = terms => terms.reduce((s, t) => s + t.slice(1).reduce((m, k) => m * v[k], t[0]), 0);
+      const vals = a.outs.map(o => sum(o[1]));
+      const rows = a.outs.map((o, i) => [o[0], shown(vals[i].toFixed(o[2]), o[3])]);
+      if (a.per) rows.push([a.per[0], shown((vals[a.per[1]] / v[a.per[2]]).toFixed(0), a.per[3])]);
+      box.querySelector('dl').innerHTML = rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('');
+      if (!a.small) box.querySelectorAll('output').forEach((o, i) => { o.textContent = shown(v[a.ins[i][0]], a.ins[i][6]); });
+      if (a.bands) box.querySelector('.say').textContent = a.bands.find(b => vals[0] <= b[0] + 1e-9)[1];
+    };
+    box.oninput = e => { const x = parseFloat(e.target.value); if (x > 0 || e.target.type === 'range') { v[e.target.dataset.f] = x; draw(); } };
+    draw();
+  },
+  slide(box, a, key) {
+    const val = a.save && notes[key] !== undefined ? notes[key] : a.val;
+    box.innerHTML += (a.svg ? a.svg.replace('<svg', '<svg class="pic"') : '') + `<label class="field"><span>Drag the slider</span><output></output><input type="range" min="${a.min}" max="${a.max}" step="${a.step}" value="${val}"></label><p class="say" role="status"></p>` + (a.after ? `<p class="note">${esc(a.after)}</p>` : '');
+    const go = x => {
+      const f = (x - a.min) / (a.max - a.min);
+      box.querySelectorAll('[data-turn]').forEach(g => { const [px, py, from, to] = g.dataset.turn.split(',').map(Number); g.setAttribute('transform', `rotate(${from + (to - from) * f} ${px} ${py})`); });
+      box.querySelectorAll('[data-grow]').forEach(g => { const [p, q] = g.dataset.grow.split(',').map(Number); if (!g.dataset.ry) g.dataset.ry = g.getAttribute('ry'); g.setAttribute('ry', g.dataset.ry * (p + (q - p) * f)); });
+      box.querySelector('output').textContent = a.names ? a.names[x] : x + a.unit;
+      box.querySelector('.say').textContent = a.says.find(s => x <= s[0])[1];
+    };
+    box.oninput = e => { const x = +e.target.value; go(x); if (a.save) note(key, x); };
+    go(val);
+  },
+  speed(box, a) {
+    box.innerHTML += `<svg class="pic" viewBox="0 0 360 80" role="img" aria-label="A dot moving along a forearm"><path d="M34 42H326" stroke="var(--fig)" stroke-width="40" stroke-linecap="round"/><circle cx="34" cy="42" r="12" fill="var(--purple)"/></svg>
+      <label class="field"><span>Speed</span><output></output><input type="range" min="${a.min}" max="${a.max}" value="${a.val}"></label><p class="say" role="status"></p>`;
+    const dot = box.querySelector('circle'), inp = box.querySelector('input');
+    let x = 0, last = Date.now();
+    /* The drawn forearm stands for 24 cm. */
+    beats.push(setInterval(() => { const now = Date.now(); x = (x + inp.value * (now - last) / 1000) % 24; last = now; dot.setAttribute('cx', 34 + x / 24 * 292); }, 33));
+    const say = () => { box.querySelector('output').textContent = inp.value + ' cm a second'; box.querySelector('.say').textContent = a.says.find(s => inp.value <= s[0])[1]; };
+    inp.oninput = say; say();
+  },
+  rate(box, a, key) {
+    box.innerHTML += a.items.map((t, i) => `<label class="field"><span>${esc(t)}</span><output></output><input type="range" min="0" max="10" data-i="${i}" value="${notes[key + '.' + i] || 0}"></label>`).join('') + '<p class="say" role="status"></p>' + `<p class="note">${esc(a.note)}</p>`;
+    const draw = () => {
+      const s = a.items.map((t, i) => [t, notes[key + '.' + i] || 0]);
+      box.querySelectorAll('output').forEach((o, i) => { o.textContent = s[i][1] || 'Not scored'; });
+      const top = s.filter(r => r[1]).sort((p, q) => q[1] - p[1]).slice(0, 3).map(r => r[0]);
+      box.querySelector('.say').textContent = top.length ? 'Your top spots: ' + top.join(', ') + '.' : 'Slide to score a spot.';
+    };
+    box.oninput = e => { note(key + '.' + e.target.dataset.i, +e.target.value); draw(); };
+    draw();
+  },
+  pace(box, a) {
+    const purple = $('view').className === 'pleasurec';
+    box.innerHTML += `<div class="pace"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="none" stroke="var(--line)" stroke-width="2" d="M50 3l47 47-47 47L3 50z"/><path class="go" fill="${purple ? 'var(--purple)' : 'var(--teal)'}" d="M50 3l47 47-47 47L3 50z"/><text x="50" y="51" fill="#fff" font-size="24" font-weight="800" text-anchor="middle" dominant-baseline="central"></text></svg>
+      <div><p class="now" aria-live="polite">Ready when you are</p><p class="note"></p><button type="button" class="btn ${purple ? 'purple' : 'teal'}">Start</button></div></div>`;
+    const gem = box.querySelector('.go'), num = box.querySelector('text'), now = box.querySelector('.now'), small = box.querySelector('.note'), b = box.querySelector('button');
+    let t = null, i = 0, round = 1, end = 0;
+    const size = (x, s) => { gem.style.transitionDuration = s + 's'; gem.style.transform = `scale(${x})`; };
+    const rest = msg => { clearInterval(t); t = null; b.textContent = 'Start'; now.textContent = msg; num.textContent = ''; small.textContent = a.rounds + ' rounds'; size(a.steps[a.steps.length - 1][2], .4); };
+    const beat = () => { const s = a.steps[i]; end = Date.now() + s[1] * 1000; now.textContent = s[0]; small.textContent = 'Round ' + round + ' of ' + a.rounds; num.textContent = s[1]; size(s[2], s[1]); };
+    b.onclick = () => {
+      if (t) return rest('Paused');
+      i = 0; round = 1; b.textContent = 'Stop'; beat();
+      t = setInterval(() => {
+        const left = Math.ceil((end - Date.now()) / 1000);
+        if (left > 0) { num.textContent = left; return; }
+        if (++i === a.steps.length) { i = 0; if (++round > a.rounds) return rest('Done. Nicely paced'); }
+        beat();
+      }, 100);
+      beats.push(t);
+    };
+    rest('Ready when you are');
+  },
+  plan(box, a, key) {
+    const last = a.phases[a.phases.length - 1].to, day0 = new Date(a.start + 'T00:00:00');
+    const date = n => { const d = new Date(day0); d.setDate(d.getDate() + n); return d; };
+    const nice = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    const today = Math.floor((Date.now() - day0) / 6048e5) + 1;
+    let w = Math.min(last, Math.max(1, today));
+    const k = (n, s) => key + '.' + n + s;
+    const full = n => notes[k(n, 'a')] && notes[k(n, 'b')];
+    const draw = () => {
+      const p = a.phases.find(x => w >= x.from && w <= x.to), list = m => '<ul class="moves">' + m.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>';
+      let done = 0; for (let n = 1; n <= last; n++) done += !!notes[k(n, 'a')] + !!notes[k(n, 'b')];
+      box.innerHTML = `<h3>Your 28 weeks</h3>${chips(a.phases.map(x => x.name), a.phases.indexOf(p))}
+        <h4>${p.name}, weeks ${p.from} to ${p.to}</h4><p class="say" style="margin:0 0 10px">${nice(date(p.from * 7 - 7))} to ${nice(date(p.to * 7 - 1))}. ${esc(p.how)}</p>
+        <h4>Session A</h4>${list(p.a)}<h4>Session B</h4>${list(p.b)}<h4>Fitness</h4><p style="margin:0">${esc(p.fit)}</p>
+        <div class="weeks">${Array.from({ length: last }, (_, i) => i + 1).map(n => `<button type="button" data-w="${n}" class="${a.easy.includes(n) ? 'easy' : ''} ${full(n) ? 'full' : ''}" aria-pressed="${n === w}" aria-label="Week ${n}${a.easy.includes(n) ? ', easy week' : ''}${full(n) ? ', both sessions done' : ''}">${n}</button>`).join('')}</div>
+        <p class="note">Dashed weeks are easy ones. A week fills in when both sessions are ticked.</p>
+        <h4>Week ${w}, from ${nice(date(w * 7 - 7))}${w === today ? ' (this week)' : ''}${a.easy.includes(w) ? ': half the sets' : ''}</h4>${tickRow(k(w, 'a'), 'Session A done')}${tickRow(k(w, 'b'), 'Session B done')}
+        <p class="note">${done} of ${last * 2} sessions done.</p>`;
+    };
+    const again = sel => { draw(); const f = box.querySelector(sel); if (f) f.focus({ preventScroll: true }); };
+    box.onclick = e => {
+      const c = e.target.closest('[data-i]'), b = e.target.closest('[data-w]');
+      if (c) { w = a.phases[c.dataset.i].from; again(`[data-i="${c.dataset.i}"]`); }
+      if (b) { w = +b.dataset.w; again(`[data-w="${w}"]`); }
+    };
+    box.onchange = e => { const id = e.target.dataset.k; note(id, e.target.checked); again(`[data-k="${id}"]`); };
+    draw();
+  }
+};
 
 /* Lesson view: four reading pages, one timed practice, then words and sources. */
 let tick = null;
-const stop = () => { clearInterval(tick); tick = null; };
+const stop = () => { clearInterval(tick); tick = null; quiet(); };
 const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
 function openLesson(l) {
   const pages = l.parts.length + 2, v = $('view');
   let page = 0;
   v.className = l.cat + 'c';
-  v.innerHTML = `<header class="top ${l.cat}"><div class="wrap"><a class="back" href="#home">Back to all lessons</a>
+  v.innerHTML = `<header class="top ${l.cat}"><div class="wrap"><a class="back" href="${l.cat === 'leisure' ? '#home' : '#b'}">Back to all lessons</a>
       <h1>${esc(l.title)}</h1><p>${esc(l.desc)}</p></div></header>
     <main class="wrap lesson"><div class="dots" id="dots"></div><div id="page"></div></main>
     <div class="nav" id="nav"><div class="wrap"><button class="btn line" id="prev" type="button">Back</button>
@@ -238,7 +471,7 @@ function openLesson(l) {
     page = n;
     $('dots').innerHTML = names.map((t, i) => `<button type="button" data-p="${i}" class="${i < n ? 'done' : ''}" ${i === n ? 'aria-current="step"' : ''} aria-label="Page ${i + 1}: ${esc(t)}"><i></i></button>`).join('');
     const box = $('page');
-    if (n < l.parts.length) box.innerHTML = `<h2 tabindex="-1">${l.parts[n][0]}</h2><div class="part">${l.parts[n][1]}</div>`;
+    if (n < l.parts.length) reading(box, l, n);
     else if (n === l.parts.length) practice(box, l);
     else box.innerHTML = `<h2 tabindex="-1">Words to keep</h2><div class="words">${l.words.map(w => `<details><summary>${esc(w[0])}</summary><p>${esc(w[1])}</p></details>`).join('')}</div>
       <h3>Where this came from</h3><ol class="src">${l.sources.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a></li>`).join('')}</ol>`;
@@ -250,6 +483,14 @@ function openLesson(l) {
   $('prev').onclick = () => show(page - 1, true);
   $('fwd').onclick = () => page < pages - 1 ? show(page + 1, true) : finish(l);
   show(0);
+}
+
+function reading(box, l, n) {
+  const pic = l.pics[n], acts = l.acts[n] || [];
+  box.innerHTML = `<h2 tabindex="-1">${l.parts[n][0]}</h2><div class="part">${l.parts[n][1]}</div>${pic ? '<figure></figure>' : ''}
+    ${l.you[n] ? `<div class="you"><h3>At 40</h3>${l.you[n]}</div>` : ''}${acts.map(a => `<section class="act part">${a.q ? `<h3>${esc(a.q)}</h3>` : ''}</section>`).join('')}`;
+  if (pic) picture(box.querySelector('figure'), pic);
+  box.querySelectorAll('.act').forEach((el, i) => ACTS[acts[i].t](el, acts[i], ref(l) + '.' + n + (i ? 'x' + i : '')));
 }
 
 function practice(box, l) {
@@ -298,16 +539,19 @@ function practice(box, l) {
 
 function finish(l) {
   stop();
+  const had = total();
   done[ref(l)] = (done[ref(l)] || 0) + 1;
   save();
-  const next = LESSONS.find(x => !done[ref(x)]), left = LESSONS.filter(x => !done[ref(x)]).length;
+  const has = total(), won = has > had && TICKETS.list.find(t => t[0] === has);
+  const todo = byCat(l.cat).filter(x => !done[ref(x)]), next = todo[0], left = todo.length;
   $('nav').hidden = true;
   $('dots').hidden = true;
   $('page').innerHTML = `<div class="win"><svg viewBox="0 0 100 100" aria-hidden="true">${gem(l, true, false, '')}</svg>
     <h2 tabindex="-1">${left ? 'Diamond earned' : 'Ring closed'}</h2>
-    <p>${left ? left + (left === 1 ? ' diamond' : ' diamonds') + ' left to close the ring.' : 'All twenty diamonds are in. You can repeat any lesson whenever you like.'}</p>
+    <p>${left ? left + (left === 1 ? ' diamond' : ' diamonds') + ' left to close the ring.' : 'Every diamond in this set is in. You can repeat any lesson whenever you like.'}</p>
+    ${won && l.cat === 'leisure' ? '<p><b>There is something new for you in the 18 tab.</b></p>' : won ? `<div class="ticket"><span>You have won a ticket</span><b>${esc(won[1])}</b><span>${esc(won[2])}</span></div>` : ''}
     <div class="acts">${next ? `<a class="btn ${next.cat === 'leisure' ? 'teal' : 'purple'}" style="text-decoration:none" href="#${ref(next)}">Next: ${esc(next.title)}</a>` : ''}
-    <a class="btn line" style="text-decoration:none" href="#home">See the ring</a></div></div>`;
+    <a class="btn line" style="text-decoration:none" href="${l.cat === 'leisure' ? '#home' : '#b'}">See the ring</a></div></div>`;
   scrollTo(0, 0);
   $('page').querySelector('h2').focus({ preventScroll: true });
 }
@@ -316,6 +560,7 @@ function route() {
   stop();
   if (!open) return;
   const l = LESSONS.find(x => '#' + ref(x) === location.hash);
+  tab = l ? l.cat : location.hash === '#b' ? 'pleasure' : 'leisure';
   $('home').hidden = !!l;
   $('view').hidden = !l;
   if (l) openLesson(l); else { $('view').innerHTML = ''; drawHome(); }
@@ -333,7 +578,9 @@ $('reset').onclick = () => {
   }
   clearTimeout(armed); armed = 0;
   b.textContent = 'Clear all diamonds';
-  done = {}; save(); drawHome();
+  done = {}; save();
+  TICKETS.list.forEach(t => delete notes['t' + t[0]]); note('t', 0);
+  drawHome();
 };
 addEventListener('hashchange', route);
 
@@ -362,7 +609,7 @@ async function tryPin() {
   pin = ''; pips();
   if (got) {
     misses = 0; freeze(false); say('Enter your PIN');
-    ({ CATS, LESSONS } = got);
+    ({ CATS, LESSONS, TICKETS } = got);
     open = true;
     LESSONS.forEach(l => { if (done[l.id]) { done[ref(l)] = (done[ref(l)] || 0) + done[l.id]; delete done[l.id]; } });
     save();
@@ -398,8 +645,8 @@ addEventListener('keydown', e => {
 });
 $('lock').onclick = () => {
   stop();
-  open = false; CATS = {}; LESSONS = [];
-  $('ring').innerHTML = $('lists').innerHTML = $('view').innerHTML = '';
+  open = false; CATS = {}; LESSONS = []; TICKETS = null;
+  $('ring').innerHTML = $('lists').innerHTML = $('tix').innerHTML = $('view').innerHTML = '';
   $('next').textContent = '';
   $('home').hidden = $('view').hidden = true;
   $('gate').hidden = false;
