@@ -1,0 +1,9 @@
+{
+  "name": "Tashmachine",
+  "short_name": "Tashmachine",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14204a",
+  "theme_color": "#14204a",
+  "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+}

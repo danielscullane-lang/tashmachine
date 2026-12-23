@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Tashmachine</title>
+<meta name="claude:search" content="Tashmachine is a private set of short lessons behind a six-digit PIN pad. The reader enters the PIN on a navy screen with diamond markers, and nothing else shows until it is right. Also known as a locked micro-learning app.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14204a">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tashmachine">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1330);--ink:light-dark(#14204a,#eef1fb);--soft:light-dark(#4d5780,#b3bbdc);
+  --line:light-dark(#d5d9ea,#2c3869);--card:light-dark(#ffffff,#141d44);
+  --navy:#14204a;--teal:#0d9488;--purple:#6d3fc4;
+  --tealtext:light-dark(#0b766d,#5fd6c9);--purpletext:light-dark(#5b30ad,#bda2f5);
+  --tealpale:light-dark(#dcf3f0,#123f4a);--purplepale:light-dark(#ebe3fa,#2e2560)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,"Avenir Next","Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #2bb8aa;outline-offset:3px;border-radius:6px}
+a{color:var(--tealtext)}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(16px,4vw)}
+
+/* PIN pad */
+#gate{min-height:100vh;min-height:100dvh;background:var(--navy);color:#fff;display:grid;place-items:center;padding:24px 16px}
+.pad{width:min(300px,100%);text-align:center}
+.pad h1{font-size:36px;font-weight:800}
+.pad p{margin:10px 0 0;color:#cbd2ee;min-height:3.2em}
+.pips{display:flex;justify-content:center;gap:18px;margin:14px 0 30px}
+.pips i{width:17px;height:17px;transform:rotate(45deg);border:2px solid #5fd6c9;border-radius:2px}
+.pips i:nth-child(even){border-color:#b99af2}
+.pips i.in{background:#5fd6c9}.pips i.in:nth-child(even){background:#b99af2}
+.pips.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.keys button{min-height:64px;border-radius:12px;background:#22306a;color:#fff;font-size:25px;font-weight:600;text-align:center}
+.keys button:active{background:#0d9488}
+.keys .word{font-size:16px;background:none}
+.keys button:disabled{opacity:.45;cursor:default}
+
+/* Home */
+.hero{background:var(--navy);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px 48px;align-items:center;padding-block:clamp(24px,4vw,48px)}
+.hero h1{font-size:clamp(36px,6vw,52px);font-weight:800}
+.hero p{margin:12px 0 0;color:#cbd2ee;max-width:44ch}
+.ring{width:100%;max-width:440px;margin-inline:auto;display:block}
+.ring a{cursor:pointer}
+.ring a:focus-visible{outline:none}
+.ring a:focus-visible .edge{stroke:#fff;stroke-width:7}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:10px;font-weight:600;background:var(--teal);color:#fff}
+.btn.teal{background:#0b7a70}.btn.purple{background:var(--purple)}
+.btn.line{background:none;color:var(--ink);border:2px solid var(--line)}
+.hero .btn{margin-top:22px;background:#fff;color:var(--navy);text-decoration:none}
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 48px;padding-block:clamp(28px,4vw,52px)}
+.lists h2{font-size:28px}
+.lists section>p{margin:6px 0 14px;color:var(--soft)}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.row svg{width:48px;height:48px;display:block}
+.row b{display:block;font-weight:600;line-height:1.3}
+.row span{display:block;color:var(--soft);font-size:15px;line-height:1.4}
+@media(hover:hover){.row:hover b{text-decoration:underline;text-underline-offset:3px}}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+footer .wrap{padding-block:22px 36px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+footer p{margin:0;max-width:62ch}
+footer button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+
+/* Lesson */
+.top{color:#fff}
+.top.leisure{background:#0b7a70}.top.pleasure{background:var(--purple)}
+.top .wrap{padding-block:10px 26px;max-width:820px}
+.back{min-height:44px;font-weight:600;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.top h1{font-size:clamp(30px,5vw,44px);font-weight:800;margin-top:8px}
+.top p{margin:10px 0 0;max-width:56ch}
+.lesson{max-width:820px;padding-block:20px 120px}
+.dots{display:flex;gap:4px;margin-left:-12px}
+.dots button{width:44px;height:44px;display:grid;place-items:center}
+.dots i{width:15px;height:15px;transform:rotate(45deg);border:2px solid var(--c);border-radius:2px}
+.dots .done i{background:var(--c)}
+.dots [aria-current] i{background:var(--navy);border-color:var(--navy);width:19px;height:19px}
+:root[data-theme=dark] .dots [aria-current] i{background:#fff;border-color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dots [aria-current] i{background:#fff;border-color:#fff}}
+.leisurec{--c:var(--tealtext);--pale:var(--tealpale)}.pleasurec{--c:var(--purpletext);--pale:var(--purplepale)}
+.lesson h2{font-size:clamp(25px,4vw,32px);margin:14px 0 14px;outline:none}
+.part{max-width:66ch}
+.part p{margin:0 0 15px}
+.part ul,.part ol{margin:0 0 15px;padding:0;list-style:none;counter-reset:n}
+.part li{position:relative;padding:0 0 10px 34px}
+.part ul li::before{content:"";position:absolute;left:7px;top:9px;width:10px;height:10px;background:var(--c);transform:rotate(45deg);border-radius:1px}
+.part ol li{counter-increment:n}
+.part ol li::before{content:counter(n);position:absolute;left:0;top:2px;width:23px;height:23px;border-radius:5px;background:var(--pale);color:var(--ink);font-weight:800;font-size:14px;line-height:23px;text-align:center}
+.timer{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:20px 36px;align-items:center}
+.timer svg{width:100%;max-width:250px;margin-inline:auto;display:block}
+.timer .now{font-size:24px;font-weight:800;line-height:1.2;margin:0}
+.timer .how{margin:6px 0 16px;min-height:3.2em}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.steps{list-style:none;padding:0;margin:26px 0 0;border-bottom:1px solid var(--line)}
+.steps li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:9px 0;color:var(--soft)}
+.steps .on{color:var(--ink);font-weight:800}
+.words{display:grid;gap:8px;margin:0 0 26px}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card)}
+summary{min-height:48px;padding:11px 16px;font-weight:600;cursor:pointer}
+details p{margin:0;padding:0 16px 14px}
+.src{padding-left:20px;margin:0;font-size:15px;color:var(--soft)}
+.src li{margin-bottom:9px;overflow-wrap:anywhere}
+.lesson h3{font-size:20px;margin:0 0 12px}
+.nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+.nav .wrap{max-width:820px;display:flex;justify-content:space-between;gap:12px;padding-block:12px}
+.win{text-align:center;padding-block:20px}
+.win svg{width:min(210px,56vw);display:block;margin:0 auto 18px;animation:pop .5s ease-out}
+.win p{color:var(--soft);margin:10px auto 22px;max-width:44ch}
+.win .acts{justify-content:center}
+@keyframes pop{from{transform:scale(.4) rotate(-30deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.win svg,.pips.no{animation:none}}
+@media(max-width:760px){
+  .hero .wrap,.lists{grid-template-columns:minmax(0,1fr)}
+  .hero .btn{margin-top:16px}
+  .timer{grid-template-columns:minmax(0,1fr)}
+  .timer svg{max-width:210px}
+}
+</style>
+</head>
+<body>
+<main id="gate"><div class="pad">
+  <h1>Tashmachine</h1>
+  <p id="msg" role="status">Enter your PIN</p>
+  <div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="keys" id="keys">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+    <button type="button" class="word" data-k="clear">Clear</button><button type="button" data-k="0">0</button><button type="button" class="word" data-k="del">Delete</button>
+  </div>
+</div></main>
+<div id="home" hidden>
+  <header class="hero"><div class="wrap">
+    <div>
+      <h1>Tashmachine</h1>
+      <p>Twenty lessons of about five minutes each. Finish one and its diamond fills in.</p>
+      <a class="btn" id="next" href="#">Start</a>
+    </div>
+    <svg class="ring" id="ring" viewBox="0 0 400 400" role="group" aria-label="Progress ring, one diamond for each lesson"></svg>
+  </div></header>
+  <main class="wrap lists" id="lists"></main>
+  <footer><div class="wrap">
+    <p>General information for adults. It doesn't replace advice from a GP or physio. Progress is saved in this browser only.</p>
+    <button id="lock" type="button">Lock now</button>
+    <button id="reset" type="button">Clear all diamonds</button>
+  </div></footer>
+</div>
+<div id="view" hidden></div>
+
+<script src="lessons.locked.js"></script>
+<script>
+{
+const KEY = 'tashmachine-progress';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* Filled in from lessons.locked.js once the PIN is right. */
+let CATS = {}, LESSONS = [], open = false;
+
+/* Progress: { a1: times finished, b3: ... }. Neutral keys, so saved data and links don't name lessons. */
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+const byCat = c => LESSONS.filter(l => l.cat === c);
+const ref = l => 'ab'[Object.keys(CATS).indexOf(l.cat)] + num(l);
+const num = l => byCat(l.cat).indexOf(l) + 1;
+
+/* Diamond: four facets round a flat top. Filled when the lesson is finished. */
+const FACETS = {
+  leisure: ['#5fd6c9', '#0d9488', '#075e57', '#2bb8aa', '#0b7a70'],
+  pleasure: ['#b99af2', '#6d3fc4', '#432085', '#9068dd', '#5a30ab']
+};
+function gem(l, on, dark, label) {
+  const f = FACETS[l.cat], text = label === undefined ? num(l) : label;
+  const ink = on || dark ? '#fff' : l.cat === 'leisure' ? 'var(--tealtext)' : 'var(--purpletext)';
+  const body = on
+    ? `<path fill="${f[0]}" d="M50 3 3 50h22l25-25z"/><path fill="${f[3]}" d="M50 3l47 47H75L50 25z"/>
+       <path fill="${f[1]}" d="M3 50l47 47V75L25 50z"/><path fill="${f[2]}" d="M97 50 50 97V75l25-25z"/>
+       <path fill="${f[4]}" d="M50 25l25 25-25 25-25-25z"/><path class="edge" fill="none" d="M50 3l47 47-47 47L3 50z"/>`
+    : `<path class="edge" fill="${dark ? '#1d2b60' : 'none'}" stroke="${f[dark ? 0 : 1]}" stroke-width="4" d="M50 5l45 45-45 45L5 50z"/>`;
+  return body + `<text x="50" y="51" fill="${ink}" font-size="27" font-weight="800" text-anchor="middle" dominant-baseline="central">${text}</text>`;
+}
+
+function drawHome() {
+  const count = LESSONS.filter(l => done[ref(l)]).length;
+  let s = '';
+  [['leisure', 164, 66], ['pleasure', 97, 52]].forEach(([c, r, size]) => {
+    byCat(c).forEach((l, i, all) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / all.length;
+      const x = 200 + r * Math.cos(a) - size / 2, y = 200 + r * Math.sin(a) - size / 2;
+      s += `<a href="#${ref(l)}" aria-label="${esc(l.title)}${done[ref(l)] ? ', finished' : ''}"><title>${esc(l.title)}</title>
+        <svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${size}" height="${size}" viewBox="0 0 100 100">${gem(l, done[ref(l)], true)}</svg></a>`;
+    });
+  });
+  s += `<text x="200" y="196" fill="#fff" font-size="42" font-weight="800" text-anchor="middle">${count}</text>
+        <text x="200" y="220" fill="#cbd2ee" font-size="17" text-anchor="middle">of ${LESSONS.length}</text>`;
+  $('ring').innerHTML = s;
+
+  const next = LESSONS.find(l => !done[ref(l)]);
+  $('next').href = '#' + ref(next || LESSONS[0]);
+  $('next').textContent = !next ? 'Ring closed. Go round again' : count ? 'Next: ' + next.title : 'Start with lesson 1';
+
+  $('lists').innerHTML = Object.keys(CATS).map(c => `<section class="${c}c"><h2>${CATS[c].name}</h2><p>${CATS[c].blurb}</p>` +
+    byCat(c).map(l => `<a class="row" href="#${ref(l)}"><svg viewBox="0 0 100 100" aria-hidden="true">${gem(l, done[ref(l)])}</svg>
+      <div><b>${esc(l.title)}</b><span>${esc(l.desc)}</span></div></a>`).join('') + '</section>').join('');
+}
+
+/* Lesson view: four reading pages, one timed practice, then words and sources. */
+let tick = null;
+const stop = () => { clearInterval(tick); tick = null; };
+const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+function openLesson(l) {
+  const pages = l.parts.length + 2, v = $('view');
+  let page = 0;
+  v.className = l.cat + 'c';
+  v.innerHTML = `<header class="top ${l.cat}"><div class="wrap"><a class="back" href="#home">Back to all lessons</a>
+      <h1>${esc(l.title)}</h1><p>${esc(l.desc)}</p></div></header>
+    <main class="wrap lesson"><div class="dots" id="dots"></div><div id="page"></div></main>
+    <div class="nav" id="nav"><div class="wrap"><button class="btn line" id="prev" type="button">Back</button>
+      <button class="btn ${l.cat === 'leisure' ? 'teal' : 'purple'}" id="fwd" type="button">Next</button></div></div>`;
+
+  const names = l.parts.map(p => p[0]).concat(l.practice.title, 'Words and sources');
+  const show = (n, move) => {
+    stop();
+    page = n;
+    $('dots').innerHTML = names.map((t, i) => `<button type="button" data-p="${i}" class="${i < n ? 'done' : ''}" ${i === n ? 'aria-current="step"' : ''} aria-label="Page ${i + 1}: ${esc(t)}"><i></i></button>`).join('');
+    const box = $('page');
+    if (n < l.parts.length) box.innerHTML = `<h2 tabindex="-1">${l.parts[n][0]}</h2><div class="part">${l.parts[n][1]}</div>`;
+    else if (n === l.parts.length) practice(box, l);
+    else box.innerHTML = `<h2 tabindex="-1">Words to keep</h2><div class="words">${l.words.map(w => `<details><summary>${esc(w[0])}</summary><p>${esc(w[1])}</p></details>`).join('')}</div>
+      <h3>Where this came from</h3><ol class="src">${l.sources.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a></li>`).join('')}</ol>`;
+    $('prev').style.visibility = n ? '' : 'hidden';
+    $('fwd').textContent = n === pages - 1 ? 'Finish lesson' : 'Next';
+    if (move) { scrollTo(0, 0); box.querySelector('h2').focus({ preventScroll: true }); }
+  };
+  $('dots').onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.p, true); };
+  $('prev').onclick = () => show(page - 1, true);
+  $('fwd').onclick = () => page < pages - 1 ? show(page + 1, true) : finish(l);
+  show(0);
+}
+
+function practice(box, l) {
+  const st = l.practice.steps, total = st.reduce((a, s) => a + s[1], 0);
+  let i = 0, left = st[0][1], end = 0;
+  const col = l.cat === 'leisure' ? '#0d9488' : '#8a5ce0';
+  box.innerHTML = `<h2 tabindex="-1">${esc(l.practice.title)}</h2>
+    <div class="timer"><svg viewBox="0 0 100 100" role="timer" aria-label="Time left on this step">
+      <path fill="#14204a" d="M50 5l45 45-45 45L5 50z"/><path id="bar" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" d="M50 5l45 45-45 45L5 50z"/>
+      <text id="secs" x="50" y="51" fill="#fff" font-size="19" font-weight="800" text-anchor="middle" dominant-baseline="central"></text></svg>
+      <div><p class="now" id="now" aria-live="polite"></p><p class="how" id="how"></p>
+      <div class="acts"><button class="btn ${l.cat === 'leisure' ? 'teal' : 'purple'}" id="go" type="button">Start timer</button><button class="btn line" id="skip" type="button">Skip step</button></div></div></div>
+    <ol class="steps" id="steps"></ol>`;
+  const draw = () => {
+    const fin = i >= st.length;
+    $('now').textContent = fin ? 'All done' : st[i][0];
+    $('how').textContent = fin ? 'Press Next when you are ready.' : st[i][2];
+    $('steps').innerHTML = st.map((s, k) => `<li class="${k === i ? 'on' : ''}"><span>${esc(s[0])}</span><span>${clock(s[1])}</span></li>`).join('') + `<li><span>Total</span><span>${clock(total)}</span></li>`;
+    $('skip').hidden = fin;
+    time();
+  };
+  const time = () => {
+    const fin = i >= st.length;
+    $('secs').textContent = fin ? 'Done' : clock(left);
+    $('bar').style.strokeDashoffset = fin ? 0 : 100 - 100 * left / st[i][1];
+  };
+  const pause = () => { stop(); $('go').textContent = i >= st.length ? 'Go again' : 'Carry on'; };
+  const step = () => {
+    i++;
+    if (i >= st.length) { pause(); draw(); return; }
+    left = st[i][1]; end = Date.now() + left * 1000; draw();
+  };
+  $('go').onclick = () => {
+    if (tick) return pause();
+    if (i >= st.length) { i = 0; left = st[0][1]; draw(); }
+    end = Date.now() + left * 1000;
+    $('go').textContent = 'Pause';
+    tick = setInterval(() => {
+      left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      if (left) time(); else step();
+    }, 200);
+  };
+  $('skip').onclick = step;
+  draw();
+}
+
+function finish(l) {
+  stop();
+  done[ref(l)] = (done[ref(l)] || 0) + 1;
+  save();
+  const next = LESSONS.find(x => !done[ref(x)]), left = LESSONS.filter(x => !done[ref(x)]).length;
+  $('nav').hidden = true;
+  $('dots').hidden = true;
+  $('page').innerHTML = `<div class="win"><svg viewBox="0 0 100 100" aria-hidden="true">${gem(l, true, false, '')}</svg>
+    <h2 tabindex="-1">${left ? 'Diamond earned' : 'Ring closed'}</h2>
+    <p>${left ? left + (left === 1 ? ' diamond' : ' diamonds') + ' left to close the ring.' : 'All twenty diamonds are in. You can repeat any lesson whenever you like.'}</p>
+    <div class="acts">${next ? `<a class="btn ${next.cat === 'leisure' ? 'teal' : 'purple'}" style="text-decoration:none" href="#${ref(next)}">Next: ${esc(next.title)}</a>` : ''}
+    <a class="btn line" style="text-decoration:none" href="#home">See the ring</a></div></div>`;
+  scrollTo(0, 0);
+  $('page').querySelector('h2').focus({ preventScroll: true });
+}
+
+function route() {
+  stop();
+  if (!open) return;
+  const l = LESSONS.find(x => '#' + ref(x) === location.hash);
+  $('home').hidden = !!l;
+  $('view').hidden = !l;
+  if (l) openLesson(l); else { $('view').innerHTML = ''; drawHome(); }
+  scrollTo(0, 0);
+}
+
+/* Two taps to clear, so it can't happen by accident. */
+let armed = 0;
+$('reset').onclick = () => {
+  const b = $('reset');
+  if (!armed) {
+    b.textContent = 'Tap again to clear them all';
+    armed = setTimeout(() => { armed = 0; b.textContent = 'Clear all diamonds'; }, 4000);
+    return;
+  }
+  clearTimeout(armed); armed = 0;
+  b.textContent = 'Clear all diamonds';
+  done = {}; save(); drawHome();
+};
+addEventListener('hashchange', route);
+
+/* PIN: turns the PIN into a key and tries to decrypt the lessons with it. A wrong PIN simply fails. */
+let pin = '', busy = false, misses = 0;
+const say = t => { $('msg').textContent = t; };
+const pips = () => [...$('pips').children].forEach((d, i) => d.classList.toggle('in', i < pin.length));
+const freeze = on => { busy = on; $('keys').querySelectorAll('button').forEach(b => { b.disabled = on; }); };
+const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+async function unlock(code) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(LOCKED.salt), iterations: LOCKED.iterations },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(LOCKED.iv) }, key, bytes(LOCKED.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+async function tryPin() {
+  const code = pin;
+  freeze(true);
+  say('Checking');
+  if (!self.crypto || !crypto.subtle) { say("This browser can't open the lock. Try an up-to-date Chrome, Safari or Edge."); return; }
+  let got = null;
+  try { got = await unlock(code); } catch (e) {}
+  pin = ''; pips();
+  if (got) {
+    misses = 0; freeze(false); say('Enter your PIN');
+    ({ CATS, LESSONS } = got);
+    open = true;
+    LESSONS.forEach(l => { if (done[l.id]) { done[ref(l)] = (done[ref(l)] || 0) + done[l.id]; delete done[l.id]; } });
+    save();
+    $('gate').hidden = true;
+    route();
+    return;
+  }
+  misses++;
+  $('pips').classList.remove('no'); void $('pips').offsetWidth; $('pips').classList.add('no');
+  if (misses % 5) { freeze(false); say('That PIN is wrong. Try again.'); return; }
+  let wait = 30;
+  const t = setInterval(() => {
+    if (--wait) say('Five wrong tries. Wait ' + wait + ' seconds.');
+    else { clearInterval(t); freeze(false); say('Enter your PIN'); }
+  }, 1000);
+  say('Five wrong tries. Wait 30 seconds.');
+}
+
+function press(k) {
+  if (busy || open) return;
+  if (k === 'clear') pin = '';
+  else if (k === 'del') pin = pin.slice(0, -1);
+  else if (pin.length < 6) pin += k;
+  pips();
+  if (pin.length === 6) tryPin();
+}
+$('keys').onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); };
+addEventListener('keydown', e => {
+  if (open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^\d$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') press('del');
+  else if (e.key === 'Escape') press('clear');
+});
+$('lock').onclick = () => {
+  stop();
+  open = false; CATS = {}; LESSONS = [];
+  $('ring').innerHTML = $('lists').innerHTML = $('view').innerHTML = '';
+  $('next').textContent = '';
+  $('home').hidden = $('view').hidden = true;
+  $('gate').hidden = false;
+  scrollTo(0, 0);
+};
+}
+</script>
+</body>
+</html>
