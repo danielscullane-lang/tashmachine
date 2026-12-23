@@ -226,7 +226,7 @@ details p{margin:0;padding:0 16px 14px}
 </div>
 <div id="view" hidden></div>
 
-<script src="lessons.locked.js"></script>
+<script src="lessons.locked.js?v=8be7babfdb"></script>
 <script>
 {
 const KEY = 'tashmachine-progress';
@@ -286,8 +286,8 @@ function drawHome() {
     all.map(l => `<a class="row" href="#${ref(l)}"><svg viewBox="0 0 100 100" aria-hidden="true">${gem(l, done[ref(l)])}</svg>
       <div><b>${esc(l.title)}</b><span>${esc(l.desc)}</span></div></a>`).join('') + '</div></section>';
 
-  $('tix').hidden = tab === 'leisure';
-  if (tab === 'leisure') { $('tix').innerHTML = ''; return; }
+  $('tix').hidden = tab === 'leisure' || !TICKETS.name;
+  if ($('tix').hidden) { $('tix').innerHTML = ''; return; }
   const won = TICKETS.list.filter(t => total() >= t[0]);
   $('tix').innerHTML = `<h2>${esc(TICKETS.name)}</h2><p>${esc(TICKETS.blurb)}</p>` + (won.length
     ? '<ul>' + won.map(t => `<li class="ticket ${notes['t' + t[0]] ? 'used' : ''}"><b>${esc(t[1])}</b><span>${esc(t[2])}</span><button type="button" data-t="${t[0]}">${notes['t' + t[0]] ? 'Used. Put it back' : 'Mark as used'}</button></li>`).join('') + '</ul>'
@@ -609,7 +609,8 @@ async function tryPin() {
   pin = ''; pips();
   if (got) {
     misses = 0; freeze(false); say('Enter your PIN');
-    ({ CATS, LESSONS, TICKETS } = got);
+    ({ CATS, LESSONS, TICKETS = { list: [] } } = got);
+    LESSONS.forEach(l => ['pics', 'acts', 'you'].forEach(k => { l[k] = l[k] || {}; }));
     open = true;
     LESSONS.forEach(l => { if (done[l.id]) { done[ref(l)] = (done[ref(l)] || 0) + done[l.id]; delete done[l.id]; } });
     save();

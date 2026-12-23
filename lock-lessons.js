@@ -17,4 +17,9 @@ const data = Buffer.concat([c.update(text, 'utf8'), c.final(), c.getAuthTag()]);
 
 const out = { iterations, salt: salt.toString('base64'), iv: iv.toString('base64'), data: data.toString('base64') };
 fs.writeFileSync(path.join(__dirname, 'lessons.locked.js'), 'var LOCKED = ' + JSON.stringify(out) + ';\n');
+
+/* Stamp the page with this version, so browsers never pair a new page with an old saved copy of the lessons. */
+const page = path.join(__dirname, 'index.html');
+const v = crypto.createHash('sha256').update(out.data).digest('hex').slice(0, 10);
+fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/lessons\.locked\.js\?v=\w+/, 'lessons.locked.js?v=' + v));
 console.log('Locked', box.LESSONS.length, 'lessons');
