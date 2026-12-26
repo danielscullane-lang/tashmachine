@@ -222,16 +222,35 @@ svg.line{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-
 .mcq{display:grid;gap:10px;max-width:460px}
 .mcq button{min-height:56px;padding:10px 18px;border:2px solid var(--line);border-radius:12px;font-weight:600}
 .mcq [aria-pressed=true]{background:#0b7a70;border-color:#0b7a70;color:#fff}
-.keypad{max-width:320px}
-.readout{margin:0 0 14px;font-size:20px;color:var(--soft)}.readout b{font-size:46px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}.readout .none{opacity:.35}
-.numkeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.numkeys.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.numkeys button{min-height:58px;border-radius:12px;background:var(--pale);text-align:center;font-size:23px;font-weight:600}
-.numkeys .word{font-size:16px;background:none}
-.numkeys button:active,.numkeys [aria-pressed=true]{background:#0b7a70;color:#fff}
 .score{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:16px 32px;align-items:center;margin-bottom:28px}
 .plate{background:var(--navy);border-radius:16px;padding:18px}.plate svg{display:block;width:100%;max-width:220px;margin:auto}
 .score p{margin:0 0 8px}
 #page>section{margin-bottom:36px}
+.hero .dayno{font-size:22px;font-weight:800;color:#fff;margin:10px 0 0}
+.focus{border-radius:12px;background:#22306a;color:#fff!important;padding:12px 16px}
+.focus b{display:block;color:#5fd6c9;font-size:15px}
+.grid56{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;width:100%;max-width:340px;margin-inline:auto}
+.grid56 a,.grid56 span{aspect-ratio:1;display:grid;place-items:center}
+.grid56 svg{width:86%;display:block}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:14px;margin-top:10px!important}
+.key i{display:inline-block;width:11px;height:11px;transform:rotate(45deg);border-radius:1px;margin-right:8px}
+.tally{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr));gap:0 28px;margin:0}
+.tally div{border-top:1px solid var(--line);padding:10px 0}
+.tally dt{color:var(--soft);font-size:15px;line-height:1.3}.tally dd{margin:0;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.good{list-style:none;margin:0;padding:0;max-width:66ch}
+.good li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.good span{display:block;color:var(--soft);font-size:15px}
+.form{max-width:640px}.form h3{margin:30px 0 4px}
+.ff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);max-width:640px}
+.ff b,.ff span{display:block}.ff span{color:var(--soft);font-size:15px;line-height:1.4}
+.ff .met{color:var(--tealtext);font-weight:600}
+.ff input{width:128px;text-align:right;font-weight:600}
+.ff input,.txt,.form select{min-height:52px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 12px}
+.txt,.form select{width:100%;display:block;margin:0 0 8px}textarea.txt{min-height:88px;resize:vertical}
+.under{max-width:640px;padding-bottom:12px}
+.form label.lab{display:block;font-weight:600;margin:20px 0 6px}
+.daynav{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px}
+.daynav a{min-height:44px;display:inline-flex;align-items:center;color:var(--tealtext);font-weight:600}
+.sheet{white-space:pre-wrap;border:2px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px;font:inherit;max-width:560px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.win>svg,.pips.no,.gems.big svg{animation:none}}
 @media(max-width:760px){
   .hero .wrap,.rows,.score{grid-template-columns:minmax(0,1fr)}
@@ -282,7 +301,7 @@ svg.line{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-
 </div>
 <div id="view" hidden></div>
 
-<script src="lessons.locked.js?v=fac79d2f74"></script>
+<script src="lessons.locked.js?v=1945ee7301"></script>
 <script>
 {
 const KEY = 'tashmachine-progress';
@@ -512,9 +531,12 @@ const ACTS = {
 
 /* ───────── Tracking Success ─────────
    The questions come from the locked file. Answers are scrambled with a key kept in there too,
-   so nothing readable is left in the browser. WEEKS: { '2026-12-21': { a: answers, f: finished, r: reward ids } } */
+   so nothing readable is left in the browser.
+   DAYS:   { '2026-12-28': { s, f, h, w: ticks as 1 or 0, wt: note, n: steps, kg, p, c, m: words, d: finished } }
+   WEEKS:  { '2026-12-28': { a: answers, f: finished, r: reward ids, v: 2 } }, named by their Monday. No v means the first, weekly-only version.
+   BLOCKS: [{ s: first Monday, kg: start weight, steps, sleep, workouts, goal }], 8 weeks each. */
 const WKEY = 'tashmachine-weeks';
-let TRACK = null, WEEKS = {}, trackKey = null, writing = Promise.resolve(), saveNote = '';
+let TRACK = null, WEEKS = {}, DAYS = {}, BLOCKS = [], trackKey = null, writing = Promise.resolve(), saveNote = '';
 const b64 = u => { let s = ''; u.forEach(c => { s += String.fromCharCode(c); }); return btoa(s); };
 async function seal(obj) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -525,20 +547,26 @@ async function unseal(text) {
   const [iv, data] = text.trim().split('.');
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(iv) }, trackKey, bytes(data))));
 }
+/* The first version saved the weeks on their own. */
+const take = got => {
+  Object.assign(WEEKS, got.weeks || got); Object.assign(DAYS, got.days);
+  (got.blocks || []).forEach(b => { BLOCKS = BLOCKS.filter(x => x.s !== b.s).concat(b); });
+  BLOCKS.sort((a, b) => a.s < b.s ? -1 : 1);
+};
 async function loadWeeks() {
-  WEEKS = {}; saveNote = '';
+  WEEKS = {}; DAYS = {}; BLOCKS = []; saveNote = '';
   trackKey = await crypto.subtle.importKey('raw', bytes(TRACK.key), 'AES-GCM', false, ['encrypt', 'decrypt']);
   let raw = null;
   try { raw = localStorage.getItem(WKEY); } catch (e) {}
   if (!raw) return;
-  try { WEEKS = await unseal(raw); } catch (e) {
+  try { take(await unseal(raw)); } catch (e) {
     /* Keep what we couldn't read, rather than writing over it. */
     try { localStorage.setItem(WKEY + '-unread', raw); } catch (e2) {}
     saveNote = "Your saved weeks couldn't be opened. Load a saved copy below if you have one.";
   }
 }
 const saveWeeks = () => {
-  const now = JSON.stringify(WEEKS);
+  const now = JSON.stringify({ weeks: WEEKS, days: DAYS, blocks: BLOCKS });
   writing = writing.then(async () => {
     if (!trackKey) return;
     try { localStorage.setItem(WKEY, await seal(JSON.parse(now))); } catch (e) { saveNote = "This browser isn't saving your answers. Private browsing or full storage can cause that."; }
@@ -555,21 +583,72 @@ const weeksApart = (a, b) => Math.round((dayOf(b) - dayOf(a)) / 6048e5);
 const short = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const span = k => { const e = dayOf(k); e.setDate(e.getDate() + 6); return short(dayOf(k)) + ' to ' + short(e); };
 
-const scored = () => TRACK.cats.filter(c => c.weight);
+const addDays = (k, n) => { const d = dayOf(k); d.setDate(d.getDate() + n); return ymd(d); };
+const daysApart = (a, b) => Math.round((dayOf(b) - dayOf(a)) / 864e5);
+const today = () => ymd(new Date());
+const monday = k => addDays(k, -(dayOf(k).getDay() + 6) % 7);
+const weekDays = k => Array.from({ length: 7 }, (_, i) => addDays(k, i));
+const longDay = k => dayOf(k).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+/* The 8-week block a day falls in, and what it was aiming for. */
+const blockOf = k => BLOCKS.find(b => k >= b.s && daysApart(b.s, k) < 56);
+const upcoming = () => BLOCKS.find(b => b.s > today());
+const aims = k => Object.assign({}, TRACK.start, BLOCKS.filter(b => b.s <= k).pop() || BLOCKS[0]);
+/* A step goal set in a weekly check-in applies from the week after, until the next one or a new block. */
+function stepGoal(k) {
+  const m = monday(k), b = BLOCKS.filter(x => x.s <= k).pop();
+  const set = Object.keys(WEEKS).filter(w => w < m && (!b || w >= b.s) && +WEEKS[w].next).sort().pop();
+  return +(set ? WEEKS[set].next : aims(k).steps);
+}
+const focusFor = k => (WEEKS[shift(monday(k), -1)] || {}).focus || '';
+const ticked = v => v === 0 || v === 1;
+const dayGaps = k => { const d = DAYS[k] || {}; return TRACK.day.ticks.filter(t => t[0] !== 'w' && !ticked(d[t[0]])).map(t => t[1]).concat(+d.n >= 0 && d.n ? [] : ['Steps']); };
+const dayDone = k => !!DAYS[k] && !!DAYS[k].d && !dayGaps(k).length;
+const dayFull = k => dayDone(k) && ['s', 'f', 'h'].every(t => DAYS[k][t] === 1) && +DAYS[k].n >= stepGoal(k);
+function dayRun() {
+  let k = dayDone(today()) ? today() : addDays(today(), -1), n = 0;
+  for (; dayDone(k); k = addDays(k, -1)) n++;
+  return n;
+}
+
+const scored = () => TRACK.cats;
 const answers = k => (WEEKS[k] || {}).a || {};
-const filled = (c, a) => {
-  const v = a[c.id];
-  if (c.type === 'marks') return !!v && c.rows.every((r, i) => v[i] === 0 || v[i] === 1);
-  if (c.type === 'num') return c.optional && !v || !!v && (!c.min || +v >= c.min && +v <= c.max);
+const okKg = v => +v >= 35 && +v <= 250;
+/* A weekly number worked out from the daily check-ins, or null if no day has it. */
+function fromDays(id, k) {
+  const ds = weekDays(k).map(d => [d, DAYS[d]]).filter(x => x[1]);
+  const count = (t, test) => { const on = ds.filter(x => t === 'w' ? x[1].d : t === 'n' ? x[1].n : ticked(x[1][t])); return on.length ? on.filter(test).length : null; };
+  const nums = (t, ok) => ds.map(x => x[1][t]).filter(v => v && ok(v)).map(Number);
+  if (id === 'c1') return count('w', x => x[1].w === 1);
+  if (id === 'c9') return count('f', x => x[1].f === 1);
+  if (id === 'c10') return count('s', x => x[1].s === 1);
+  if (id === 'c5') return count('h', x => x[1].h === 1);
+  if (id === 'c3') return count('n', x => +x[1].n >= stepGoal(x[0]));
+  const v = id === 'kg' ? nums('kg', okKg) : nums('n', () => true);
+  if (!v.length) return null;
+  return id === 'c4' ? Math.max(...v) : id === 'av' ? Math.round(mean(v)) : Math.round(mean(v) * 100) / 100;
+}
+/* What she typed in the weekly check-in wins over the days. */
+const typed = (id, k) => { const v = answers(k)[id]; return Array.isArray(v) ? v.filter(x => x === 1).length : v === undefined || v === null || v === '' ? null : +v; };
+const number = (id, k) => { const v = typed(id, k); return v === null ? fromDays(id, k) : v; };
+const numOk = (n, v) => v === null ? !!n[5] : v >= n[3] && v <= n[4];
+const legacy = k => !!WEEKS[k] && !!WEEKS[k].f && WEEKS[k].v !== 2;
+const filled = (c, k) => {
+  const v = answers(k)[c.id];
+  if (c.type === 'count') return number(c.id, k) !== null || legacy(k);
+  if (c.type === 'marks') return !!v && c.rows.every((r, i) => ticked(v[i]));
   return v !== undefined && v !== null;
 };
-const missing = k => TRACK.cats.filter(c => !filled(c, answers(k)));
-const finished = k => !!WEEKS[k] && !!WEEKS[k].f && !missing(k).length;
+const missing = k => TRACK.cats.filter(c => !filled(c, k));
+const finished = k => !!WEEKS[k] && !!WEEKS[k].f && !missing(k).length && TRACK.numbers.every(n => legacy(k) || numOk(n, number(n[0], k)));
+const planned = k => legacy(k) ? 3 : +aims(addDays(k, 6)).workouts;
+const worth = (c, k) => legacy(k) ? c.was : c.weight;
 /* Share of a category's points, 0 to 1. null means skipped, so it is left out of the sum. */
 function share(c, k) {
   const v = answers(k)[c.id];
+  if (!worth(c, k)) return null;
   if (c.type === 'marks') return c.rows.reduce((s, r, i) => s + r[2] * (v[i] || 0), 0) / c.rows.reduce((s, r) => s + r[2], 0);
-  if (c.type === 'num') return Math.min(1, +v / c.full);
+  if (c.type === 'count') return Math.min(1, number(c.id, k) / (c.workouts ? planned(k) : c.full));
   return c.opts[v][1];
 }
 const won = (c, k) => { const s = share(c, k); return s === null ? null : s >= c.pass - 1e-9; };
@@ -581,10 +660,11 @@ function run(test, k) {
 }
 const streak = (c, k) => run(x => won(c, x), k);
 function score(k) {
-  const parts = scored().map(c => ({ c, s: share(c, k) })), on = parts.filter(p => p.s !== null);
-  const base = 100 * on.reduce((t, p) => t + p.s * p.c.weight, 0) / on.reduce((t, p) => t + p.c.weight, 0);
-  const extra = scored().reduce((t, c) => t + (c.bonus ? (answers(k)[c.id + 'b'] || []).filter(b => b && b[0] === 1).length * c.bonus.each : 0), 0);
-  const steady = scored().filter(c => won(c, k) && streak(c, k) > 1).length;
+  const parts = scored().filter(c => worth(c, k)).map(c => ({ c, s: share(c, k) })), on = parts.filter(p => p.s !== null);
+  const base = 100 * on.reduce((t, p) => t + p.s * worth(p.c, k), 0) / on.reduce((t, p) => t + worth(p.c, k), 0);
+  const more = (answers(k).c1b || []).filter(b => b && b[0] === 1).length + Math.max(0, number('c1', k) - planned(k));
+  const extra = 2 * Math.min(4, more), full = weekDays(k).every(dayDone) ? 2 : 0;
+  const steady = full + scored().filter(c => won(c, k) && streak(c, k) > 1).length;
   return { parts, base, extra, steady, total: Math.min(100, Math.round(base + extra + steady)) };
 }
 const allDone = () => Object.keys(WEEKS).filter(finished).sort();
@@ -594,7 +674,7 @@ const best = test => Math.max(0, ...allDone().map(k => run(test, k)));
 const strong = k => score(k).total >= TRACK.strong;
 const wk = n => n + (n === 1 ? ' week' : ' weeks');
 
-/* Rewards: 8 categories x 5 pictures x 5 colours x 5 cuts = 1,000 different gems. */
+/* Rewards: 10 categories x 5 pictures x 5 colours x 5 cuts = 1,250 different gems, numbered by each category's n. */
 const TONES = [
   ['Teal', '#5fd6c9', '#2bb8aa', '#0d9488', '#075e57', '#0b7a70', '#fff'],
   ['Purple', '#b99af2', '#9068dd', '#6d3fc4', '#432085', '#5a30ab', '#fff'],
@@ -606,7 +686,7 @@ const CUTS = [['diamond', 4], ['shield', 5], ['hexagon', 6], ['octagon', 8], ['r
 const poly = (n, r, turn) => Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i + (turn || 0)) * 2 * Math.PI / n; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; });
 const path = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
 const motif = (c, m, ink, size) => `<g transform="translate(${50 - size / 2} ${50 - size / 2}) scale(${size / 48})" fill="none" stroke="${ink}" color="${ink}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${c.motifs[m][1]}</g>`;
-const parse = id => ({ c: scored()[Math.floor(id / 125)], m: Math.floor(id / 25) % 5, t: Math.floor(id / 5) % 5, u: id % 5 });
+const parse = id => ({ c: scored().find(c => c.n === Math.floor(id / 125)), m: Math.floor(id / 25) % 5, t: Math.floor(id / 5) % 5, u: id % 5 });
 function reward(id) {
   const { c, m, t, u } = parse(id), tone = TONES[t], n = CUTS[u][1], turn = n === 5 ? .5 : n === 8 ? .5 : 0;
   const out = poly(n, 48, turn), inn = poly(n, n === 4 ? 31 : 33, turn);
@@ -619,7 +699,7 @@ const rewardName = id => { const { c, m, t, u } = parse(id); return `${TONES[t][
 /* One medal per category. It lights up on success and gains a stud at each milestone. */
 const MILES = [2, 4, 8, 12, 26, 52];
 function medal(c, on, n) {
-  const r = scored().indexOf(c), col = r % 2 ? ['#6d3fc4', '#b99af2'] : ['#0b7a70', '#5fd6c9'];
+  const r = c.n, col = r % 2 ? ['#6d3fc4', '#b99af2'] : ['#0b7a70', '#5fd6c9'];
   const edge = Array.from({ length: 32 }, (_, i) => { const a = i * Math.PI / 16, q = i % 2 ? 43 : 48; return [50 + q * Math.sin(a), 50 - q * Math.cos(a)]; });
   const studs = MILES.map((m, i) => { const a = (i - 2.5) * .42; return n >= m ? `<path fill="#fff" d="M${(50 + 35.5 * Math.sin(a)).toFixed(1)} ${(50 + 35.5 * Math.cos(a) - 4).toFixed(1)}l4 4-4 4-4-4z"/>` : ''; }).join('');
   return `<svg viewBox="0 0 100 100" aria-hidden="true">` + (on
@@ -629,7 +709,8 @@ function medal(c, on, n) {
 /* One new gem for each success, and a second when a streak reaches a milestone. */
 function award(k) {
   const w = WEEKS[k], owned = new Set(Object.values(WEEKS).flatMap(x => x.r || [])), had = w.r || [];
-  w.r = scored().flatMap((c, i) => {
+  w.r = scored().flatMap(c => {
+    const i = c.n;
     const mine = had.filter(id => Math.floor(id / 125) === i), n = won(c, k) ? 1 + MILES.slice(1).includes(streak(c, k)) : 0;
     const got = mine.slice(0, n);
     while (got.length < n) {
@@ -645,16 +726,16 @@ function award(k) {
 function chart(pts, o) {
   if (!pts.length) return '';
   const phone = innerWidth < 700, W = o.small ? 260 : phone ? 360 : 640, H = o.small ? 92 : phone ? 190 : 230, L = o.small ? 6 : 34, R = o.small ? 12 : 16, T = 14, B = o.small ? 10 : 28;
-  const last = Math.max(1, weeksApart(pts[0][0], pts[pts.length - 1][0])), x = k => L + (W - L - R) * weeksApart(pts[0][0], k) / last;
+  const all = (o.dots || []).concat(pts).map(p => p[0]).sort(), last = Math.max(1, daysApart(all[0], all[all.length - 1])), x = k => L + (W - L - R) * daysApart(all[0], k) / last;
   const y = v => T + (H - T - B) * (o.hi - v) / (o.hi - o.lo);
   let d = '', prev = null;
-  pts.forEach(p => { d += (prev && weeksApart(prev, p[0]) === 1 ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); prev = p[0]; });
+  pts.forEach(p => { d += (prev && daysApart(prev, p[0]) <= 7 ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); prev = p[0]; });
   const ticks = o.small ? [] : [0, 1, 2, 3, 4].map(i => o.lo + (o.hi - o.lo) * i / 4);
-  const e = pts[pts.length - 1];
-  return `<svg class="line" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${esc(o.label)}" data-pts="${esc(JSON.stringify(pts.map(p => [+x(p[0]).toFixed(1), +y(p[1]).toFixed(1), 'Week of ' + short(dayOf(p[0])) + ': ' + o.say(p[1])])))}">` +
+  return `<svg class="line" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${esc(o.label)}" data-pts="${esc(JSON.stringify(pts.map(p => [+x(p[0]).toFixed(1), +y(p[1]).toFixed(1), 'Week of ' + short(dayOf(monday(p[0]))) + ': ' + o.say(p[1])])))}">` +
     ticks.map(t => `<path d="M${L} ${y(t).toFixed(1)}H${W - R}" stroke="var(--line)"/><text x="${L - 8}" y="${y(t).toFixed(1)}" font-size="13" fill="var(--soft)" text-anchor="end" dominant-baseline="central">${+t.toFixed(1)}</text>`).join('') +
     (o.goal !== undefined ? `<path d="M${L} ${y(o.goal).toFixed(1)}H${W - R}" stroke="var(--soft)" stroke-dasharray="3 5"/>` : '') +
-    (o.small ? '' : `<text x="${L}" y="${H - 6}" font-size="13" fill="var(--soft)">${short(dayOf(pts[0][0]))}</text>` + (pts.length > 1 ? `<text x="${W - R}" y="${H - 6}" font-size="13" fill="var(--soft)" text-anchor="end">${short(dayOf(e[0]))}</text>` : '')) +
+    (o.small ? '' : `<text x="${L}" y="${H - 6}" font-size="13" fill="var(--soft)">${short(dayOf(all[0]))}</text>` + (all.length > 1 ? `<text x="${W - R}" y="${H - 6}" font-size="13" fill="var(--soft)" text-anchor="end">${short(dayOf(all[all.length - 1]))}</text>` : '')) +
+    (o.dots || []).map(p => `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3" fill="var(--fig)"/>`).join('') +
     `<path d="${d}" fill="none" stroke="var(--c)" stroke-width="${o.small ? 2.5 : 3}" stroke-linejoin="round" stroke-linecap="round"/>` +
     pts.map((p, i) => pts.length < 16 || i === pts.length - 1 ? `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${o.small ? 4 : 5}" fill="var(--c)" stroke="var(--bg)" stroke-width="2"/>` : '').join('') +
     '<circle class="at" r="8" fill="none" stroke="var(--ink)" stroke-width="2.5" visibility="hidden"/></svg>' + `<p class="read" aria-live="polite">${esc(o.idle)}</p>`;
@@ -670,23 +751,31 @@ function wireCharts(root) {
   });
 }
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+/* Weekly averages as the line, single weigh-ins as faint dots. The average sits mid-week. */
+function weightChart() {
+  const days = Object.keys(DAYS).filter(k => okKg(DAYS[k].kg)).sort().map(k => [k, +DAYS[k].kg]);
+  const ws = [...new Set(days.map(d => monday(d[0])).concat(allDone()))].sort().filter(k => okKg(number('kg', k)));
+  const w = ws.map(k => [addDays(k, 3), number('kg', k)]);
+  if (!w.length) return '';
+  const vs = w.map(p => p[1]).concat(days.map(p => p[1])), lo = Math.floor(Math.min(...vs) - .5), hi = lo + 4 * Math.ceil((Math.max(...vs) + .5 - lo) / 4);
+  const b = blockOf(today()), from = b && okKg(b.kg) ? +b.kg : w[0][1], ch = Math.round((w[w.length - 1][1] - from) * 100) / 100;
+  const four = w.length > 4 ? (w[w.length - 1][1] - w[w.length - 5][1]) / (daysApart(w[w.length - 5][0], w[w.length - 1][0]) / 7) : 0;
+  return `<div class="graph"><h3>Weight, kg</h3><p>${w.length === 1 && !(b && okKg(b.kg)) ? 'First week logged. Look for the trend over four weeks or so.' : !ch ? 'Level with where you started.' : `This week's average is ${Math.abs(ch)} kg ${ch < 0 ? 'down' : 'up'} from ${b && okKg(b.kg) ? 'the start of this block' : 'your first week'}.`}${four < -1 ? ' ' + esc(TRACK.fast) : ''}</p>
+    ${chart(w, { lo, hi, dots: days, label: 'Weekly average weight in kg', say: v => v + ' kg on average', idle: 'Line: weekly average. Small dots: single weigh-ins.' })}</div>`;
+}
 function trends() {
   const ks = allDone(), pts = ks.map(k => [k, score(k).total]);
-  if (!ks.length) return '';
+  if (!ks.length) return weightChart() ? `<section class="trend"><h2>Trajectories</h2>${weightChart()}</section>` : '';
   const recent = pts.slice(-4).map(p => p[1]), before = pts.slice(-8, -4).map(p => p[1]);
   const diff = before.length === 4 ? Math.round(mean(recent) - mean(before)) : null;
   const say = pts.length === 1 ? 'Your line starts here. It gets going next week.'
     : diff === null ? `Average so far: ${Math.round(mean(pts.map(p => p[1])))}. After eight weeks you will also see how each month compares.`
     : `Last four weeks average ${Math.round(mean(recent))}, ${diff > 0 ? 'up ' + diff + ' on' : diff < 0 ? 'down ' + -diff + ' on' : 'level with'} the four before.`;
-  const kg = TRACK.cats.find(c => !c.weight), w = ks.filter(k => +answers(k)[kg.id]).map(k => [k, +answers(k)[kg.id]]);
-  let kgHtml = '';
-  if (w.length) {
-    const vs = w.map(p => p[1]), lo = Math.floor(Math.min(...vs) - 1), hi = lo + 4 * Math.ceil((Math.max(...vs) + 1 - lo) / 4), ch = vs[vs.length - 1] - vs[0];
-    const four = w.length > 4 ? (vs[vs.length - 1] - vs[vs.length - 5]) / weeksApart(w[w.length - 5][0], w[w.length - 1][0]) : 0;
-    kgHtml = `<div class="graph"><h3>${esc(kg.name)}, kg</h3><p>${w.length === 1 ? 'First weight logged. Look for the trend over four weeks or so.' : Math.abs(ch) < .05 ? 'Level with your first weigh-in.' : `${Math.abs(ch).toFixed(1)} kg ${ch < 0 ? 'down' : 'up'} since your first weigh-in.`}${four < -1 ? ' ' + esc(TRACK.fast) : ''}</p>${chart(w, { lo, hi, label: 'Weight in kg by week', say: v => v + ' kg', idle: 'Tap the line to read a week.' })}</div>`;
-  }
+  const kgHtml = weightChart(), av = ks.filter(k => number('av', k)).map(k => [k, number('av', k)]);
+  const top = Math.ceil(Math.max(10000, ...av.map(p => p[1])) / 4000) * 4;
+  const steps = av.length ? `<div class="graph"><h3>Average steps a day, thousands</h3>${chart(av.map(p => [p[0], p[1] / 1000]), { lo: 0, hi: top, goal: stepGoal(today()) / 1000, label: 'Average steps by week, in thousands', say: v => Math.round(v * 1000).toLocaleString('en-GB') + ' a day', idle: 'Dashed line: your goal of ' + stepGoal(today()).toLocaleString('en-GB') + '. Tap to read a week.' })}</div>` : '';
   return `<section class="trend"><h2>Trajectories</h2><div class="graph"><h3>Score out of 100</h3><p>${say}</p>
-    ${chart(pts, { lo: 0, hi: 100, goal: TRACK.strong, label: 'Score out of 100 by week', say: v => v + ' out of 100', idle: `Dashed line: a strong week, ${TRACK.strong} or more. Tap to read a week.` })}</div>${kgHtml}
+    ${chart(pts, { lo: 0, hi: 100, goal: TRACK.strong, label: 'Score out of 100 by week', say: v => v + ' out of 100', idle: `Dashed line: a strong week, ${TRACK.strong} or more. Tap to read a week.` })}</div>${kgHtml}${steps}
     <h3>By category</h3><p class="soft">The dashed line is where success starts.</p><div class="minis">` + scored().map(c => {
     const p = ks.filter(k => share(c, k) !== null).map(k => [k, Math.round(share(c, k) * 100)]);
     return `<div><h4>${esc(c.name)}</h4>${p.length ? chart(p, { small: 1, lo: 0, hi: 100, goal: c.pass * 100, label: c.name + ', per cent of target by week', say: v => v + '%', idle: 'Latest: ' + p[p.length - 1][1] + '%' }) : '<p class="read">Nothing logged yet</p>'}</div>`;
@@ -698,33 +787,58 @@ const dial = (n, size) => `<svg class="dial" viewBox="0 0 100 100" role="img" ar
   <text x="50" y="48" fill="#fff" font-size="27" font-weight="800" text-anchor="middle" dominant-baseline="central">${n}</text><text x="50" y="68" fill="#cbd2ee" font-size="9" text-anchor="middle">out of 100</text></svg>`;
 const bandOf = n => TRACK.bands.find(b => n >= b[0])[1];
 
+const little = (fill, edge, n) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="${fill}" stroke="${edge}" stroke-width="5" stroke-linejoin="round" d="M50 6l44 44-44 44L6 50z"/>${n ? `<text x="50" y="52" fill="#fff" font-size="30" font-weight="600" text-anchor="middle" dominant-baseline="central">${n}</text>` : ''}</svg>`;
+const SHADES = { full: ['#8a5ce0', '#b99af2'], done: ['#0d9488', '#5fd6c9'], none: ['none', '#4a5a9c'] };
+function blockGrid(b) {
+  return `<div><div class="grid56">` + Array.from({ length: 56 }, (_, i) => {
+    const k = addDays(b.s, i), s = dayFull(k) ? 'full' : dayDone(k) ? 'done' : 'none';
+    const pic = little(SHADES[s][0], k === today() ? '#fff' : SHADES[s][1], i + 1);
+    return k > today() ? `<span aria-hidden="true">${pic}</span>` : `<a href="#d${k}" aria-label="Day ${i + 1}, ${longDay(k)}, ${s === 'none' ? 'not filled in' : s === 'full' ? 'every target met' : 'checked in'}">${pic}</a>`;
+  }).join('') + `</div><p class="key"><span><i style="background:#0d9488"></i>Checked in</span><span><i style="background:#8a5ce0"></i>Every target met</span></p></div>`;
+}
+const kgText = v => Math.round(v * 100) / 100 + ' kg';
+const comma = v => Number(v).toLocaleString('en-GB');
+
 function drawTrack() {
-  const now = thisWeek(), prev = shift(now, -1), ks = allDone(), L = latest(), top = ks[ks.length - 1];
-  const begun = k => WEEKS[k] && Object.keys(answers(k)).length;
-  const label = finished(now) ? 'Change this week' : begun(now) ? 'Carry on with this week' : 'Check in for this week';
-  const gems = [...ks].reverse().flatMap(k => WEEKS[k].r || []), over = run(strong, L);
+  const t = today(), now = thisWeek(), prev = shift(now, -1), ks = allDone(), L = latest(), top = ks[ks.length - 1];
+  const b = blockOf(t), soon = !b && upcoming(), wkNo = k => { const x = blockOf(k); return x ? ` ${weeksApart(x.s, k) + 1} of 8` : ''; };
+  const yest = addDays(t, -1), days = dayRun(), focus = focusFor(t), sunday = dayOf(t).getDay() === 0;
+  const lastDue = !finished(prev) && (blockOf(prev) || weekDays(prev).some(d => DAYS[d])), over = run(strong, L);
+  const gems = [...ks].reverse().flatMap(k => WEEKS[k].r || []);
+  const link = (href, text, main) => `<a class="${main ? 'btn' : 'also'}" href="${href}">${text}</a>`;
+  const tally = TRACK.numbers.map(n => [n[1], number(n[0], now), n[0]]).filter(x => x[1] !== null);
+  const good = Object.keys(DAYS).sort().reverse().flatMap(k => [].concat(DAYS[k].p || [], DAYS[k].c || []).filter(x => x && x.trim()).map(x => [x, k])).slice(0, 40);
   $('track').innerHTML = `<header class="hero"><div class="wrap"><div><h1>Tracking Success</h1>
-      <p>${top ? `${esc(bandOf(score(top).total))}. That was ${span(top)}.` : 'A two-minute check-in each week. You get a score out of 100, streaks and gems to collect.'}</p>
-      <a class="btn" href="#w${now}">${label}</a><p>This week is ${span(now)}. You can fill it in as you go.</p>
-      ${finished(prev) ? '' : `<a class="also" href="#w${prev}">${begun(prev) ? 'Finish' : 'Fill in'} last week, ${span(prev)}</a>`}</div>
-      ${top ? dial(score(top).total) : dial(0)}</div></header>
+      ${b ? `<p class="dayno">Day ${daysApart(b.s, t) + 1} of 56</p>${b.goal ? `<p>${esc(b.goal)}</p>` : ''}` : soon ? `<p>Your next 8 weeks start on ${longDay(soon.s)}. You can still check in before then.</p>` : `<p>${BLOCKS.length ? 'That block is finished. Set up the next one when you are ready.' : 'A quick check-in each day and a longer one each week, in blocks of 8 weeks.'}</p>`}
+      ${focus ? `<p class="focus"><b>This week's focus</b>${esc(focus)}</p>` : ''}
+      ${!b && !soon ? link('#block', 'Set up 8 weeks', 1) + '<br>' : ''}
+      ${link('#d' + t, dayDone(t) ? "Change today's check-in" : "Today's check-in", b || soon)}
+      ${days > 1 ? `<p>${days} days checked in, in a row.</p>` : ''}
+      ${dayDone(yest) ? '' : link('#d' + yest, 'Fill in yesterday') + '<br>'}
+      ${lastDue ? link('#w' + prev, 'Weekly check-in due: ' + span(prev)) + '<br>' : ''}
+      ${link('#w' + now, finished(now) ? "Change this week's check-in" : sunday ? 'Weekly check-in, due today' : `Weekly check-in${wkNo(now) ? ', week' + wkNo(now) : ''}`)}</div>
+      ${b ? blockGrid(b) : top ? dial(score(top).total) : ''}</div></header>
     <main class="wrap leisurec trackpage">${saveNote ? `<p class="warn" role="status">${esc(saveNote)}</p>` : ''}
-    <section><h2>Streaks</h2><p class="soft">Weeks in a row. From the second week, each streak adds a point to your score. A medal gains a diamond at ${MILES.slice(0, -1).join(', ')} and ${MILES[MILES.length - 1]} weeks.</p>
-      <div class="rows">${scored().map(c => { const n = streak(c, L), b = best(k => won(c, k)); return `<div class="row">${medal(c, n > 0, n)}<div><b>${esc(c.name)}</b><span>${esc(c.win)}</span><span class="run">${n ? wk(n) + ' running' : 'No streak yet'}${b > n ? ', best ' + b : ''}</span></div></div>`; }).join('')}</div>
-      <p class="overall"><b>Strong weeks:</b> ${over ? wk(over) + ' running' : 'none running yet'}${best(strong) > over ? ', best ' + best(strong) : ''}. A strong week scores ${TRACK.strong} or more.</p></section>
+    <section><h2>This week so far</h2><p class="soft">${span(now)}. ${top ? `Last weekly score: ${score(top).total} out of 100, ${esc(bandOf(score(top).total).toLowerCase())}.` : 'You get a score out of 100 when you do the weekly check-in, usually on a Sunday.'}</p>
+      ${tally.length ? `<dl class="tally">${tally.map(x => `<div><dt>${esc(x[0])}</dt><dd>${x[2] === 'kg' ? kgText(x[1]) : comma(x[1])}${x[2] === 'c1' ? ' of ' + planned(now) : /^c(9|3|10|5)$/.test(x[2]) ? ' of 7' : ''}</dd></div>`).join('')}</dl>` : '<p>Nothing logged yet.</p>'}
+      ${b || soon ? '<p style="margin:16px 0 0"><a href="#block">Change your 8-week targets</a></p>' : ''}</section>
+    ${good.length ? `<section><h2>Good things</h2><p class="soft">Your positives and proud choices, newest first.</p><ul class="good">${good.map((g, i) => `<li${i > 4 ? ' hidden' : ''}>${esc(g[0])}<span>${short(dayOf(g[1]))}</span></li>`).join('')}</ul>${good.length > 5 ? '<button class="btn line" data-more="good" type="button" style="margin-top:12px">Show more</button>' : ''}</section>` : ''}
     ${trends()}
-    <section><h2>Your gems</h2><p class="soft">${new Set(gems).size} of 1,000 collected. Each success wins one you haven't got, and reaching 4, 8, 12, 26 or 52 weeks running wins another.</p>
-      ${gems.length ? `<ul class="gems">${gems.map((id, i) => `<li${i > 23 ? ' hidden' : ''}>${reward(id)}<span>${esc(rewardName(id))}</span></li>`).join('')}</ul>${gems.length > 24 ? '<button class="btn line" id="more" type="button">Show all ' + gems.length + '</button>' : ''}` : ''}</section>
-    ${ks.length ? `<section><h2>Past weeks</h2><p class="soft">Tap a week to see it or change it.</p><div class="past">${[...ks].reverse().map(k => `<a href="#w${k}r"><span>${span(k)} ${dayOf(k).getFullYear()}</span><span>${+answers(k).kg ? answers(k).kg + ' kg' : ''}</span><b>${score(k).total}</b></a>`).join('')}</div></section>` : ''}
-    <section><h2>Keep a copy</h2><p class="soft">Your weeks are stored in this browser only, and some browsers clear them if you stay away. Save a copy now and then, or use one to move to another phone. The file is scrambled and only opens here.</p>
-      <div class="acts"><button class="btn line" id="copy" type="button">Save a copy</button><label class="btn line pickfile">Load a copy<input type="file" id="load" accept=".txt,text/plain"></label><button class="btn line" id="wipe" type="button">Clear all weeks</button></div><p id="copysay" role="status"></p></section></main>`;
+    <section><h2>Weekly streaks</h2><p class="soft">Weeks in a row. From the second week, each streak adds a point to your score, and checking in all seven days adds 2. A medal gains a diamond at ${MILES.slice(0, -1).join(', ')} and ${MILES[MILES.length - 1]} weeks.</p>
+      <div class="rows">${scored().map(c => { const n = streak(c, L), m = best(k => won(c, k)); return `<div class="row">${medal(c, n > 0, n)}<div><b>${esc(c.name)}</b><span>${esc(c.win)}</span><span class="run">${n ? wk(n) + ' running' : 'No streak yet'}${m > n ? ', best ' + m : ''}</span></div></div>`; }).join('')}</div>
+      <p class="overall"><b>Strong weeks:</b> ${over ? wk(over) + ' running' : 'none running yet'}${best(strong) > over ? ', best ' + best(strong) : ''}. A strong week scores ${TRACK.strong} or more.</p></section>
+    <section><h2>Your gems</h2><p class="soft">${new Set(gems).size} of 1,250 collected. Each weekly success wins one you haven't got, and reaching 4, 8, 12, 26 or 52 weeks running wins another.</p>
+      ${gems.length ? `<ul class="gems">${gems.map((id, i) => `<li${i > 23 ? ' hidden' : ''}>${reward(id)}<span>${esc(rewardName(id))}</span></li>`).join('')}</ul>${gems.length > 24 ? '<button class="btn line" data-more="gems" type="button">Show all ' + gems.length + '</button>' : ''}` : ''}</section>
+    ${ks.length ? `<section><h2>Past weeks</h2><p class="soft">Tap a week to see it or change it.</p><div class="past">${[...ks].reverse().map(k => `<a href="#w${k}r"><span>${span(k)} ${dayOf(k).getFullYear()}</span><span>${number('kg', k) ? kgText(number('kg', k)) : ''}</span><b>${score(k).total}</b></a>`).join('')}</div></section>` : ''}
+    <section><h2>Keep a copy</h2><p class="soft">Your check-ins are stored in this browser only, and some browsers clear them if you stay away. Save a copy now and then, or use one to move to another phone. The file is scrambled and only opens here.</p>
+      <div class="acts"><button class="btn line" id="copy" type="button">Save a copy</button><label class="btn line pickfile">Load a copy<input type="file" id="load" accept=".txt,text/plain"></label><button class="btn line" id="wipe" type="button">Clear all check-ins</button></div><p id="copysay" role="status"></p></section></main>`;
   const box = $('track');
   wireCharts(box);
-  if ($('more')) $('more').onclick = e => { box.querySelectorAll('.gems [hidden]').forEach(l => { l.hidden = false; }); e.target.remove(); };
+  box.querySelectorAll('[data-more]').forEach(m => { m.onclick = () => { box.querySelectorAll('.' + m.dataset.more + ' [hidden]').forEach(l => { l.hidden = false; }); m.remove(); }; });
   $('copy').onclick = async () => {
-    const url = URL.createObjectURL(new Blob([await seal({ weeks: WEEKS, done, notes })], { type: 'text/plain' }));
+    const url = URL.createObjectURL(new Blob([await seal({ weeks: WEEKS, days: DAYS, blocks: BLOCKS, done, notes })], { type: 'text/plain' }));
     const a = document.createElement('a');
-    a.href = url; a.download = 'tashmachine-copy-' + ymd(new Date()) + '.txt'; a.click();
+    a.href = url; a.download = 'tashmachine-copy-' + today() + '.txt'; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     $('copysay').textContent = 'Copy saved to your downloads.';
   };
@@ -733,7 +847,8 @@ function drawTrack() {
     if (!f) return;
     try {
       const got = await unseal(await f.text());
-      Object.assign(WEEKS, got.weeks);
+      if (!got.weeks) throw 0;
+      take(got);
       Object.keys(got.done || {}).forEach(k => { done[k] = Math.max(done[k] || 0, got.done[k]); });
       notes = Object.assign({}, got.notes, notes); note('t', 0);
       save(); saveNote = ''; await saveWeeks(); drawTrack();
@@ -742,121 +857,240 @@ function drawTrack() {
   };
   let sure = 0;
   $('wipe').onclick = e => {
-    if (!sure) { e.target.textContent = 'Tap again to clear every week'; sure = setTimeout(() => { sure = 0; e.target.textContent = 'Clear all weeks'; }, 4000); return; }
-    clearTimeout(sure); WEEKS = {}; saveWeeks(); drawTrack();
+    if (!sure) { e.target.textContent = 'Tap again to clear every check-in'; sure = setTimeout(() => { sure = 0; e.target.textContent = 'Clear all check-ins'; }, 4000); return; }
+    clearTimeout(sure); WEEKS = {}; DAYS = {}; BLOCKS = []; saveWeeks(); drawTrack();
   };
 }
 
-/* One question a screen, then the score. Every tap is saved straight away. */
+/* Shared pieces for the check-in forms. Every tap and keystroke is saved straight away. */
 const YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
-let typeKey = null;
-function openWeek(k, results) {
-  const v = $('view'), cats = TRACK.cats;
-  let page = 0;
+const mark = (row, val, name) => `<div class="yn"><button type="button" data-r="${row}" data-v="1" aria-pressed="${val === 1}" aria-label="${esc(name)}: yes">${YES}</button><button type="button" data-r="${row}" data-v="0" aria-pressed="${val === 0}" aria-label="${esc(name)}: no">${NO}</button></div>`;
+/* Returns [row, 1, 0 or null] for a tap on a tick or cross. Tapping the same one again clears it. */
+function tapMark(e) {
+  const b = e.target.closest('[data-r]');
+  if (!b) return null;
+  const val = b.getAttribute('aria-pressed') === 'true' ? null : +b.dataset.v;
+  b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', val !== null && +x.dataset.v === val));
+  return [b.dataset.r, val];
+}
+const numField = (id, val, name, dec, hint) => `<input type="text" inputmode="${dec ? 'decimal' : 'numeric'}" data-f="${id}" maxlength="7" autocomplete="off" aria-label="${esc(name)}" value="${esc(val === undefined || val === null ? '' : val)}" placeholder="${esc(hint || '')}">`;
+/* Keeps digits and one decimal point, and takes a comma as a point. */
+const cleanNum = (el, dec) => {
+  let v = el.value.replace(dec ? /,/g : /[,\s]/g, dec ? '.' : '').replace(dec ? /[^\d.]/g : /\D/g, '');
+  if (dec) v = v.replace(/^(\d*\.?\d{0,2}).*$/, '$1');
+  if (v !== el.value) el.value = v;
+  return v;
+};
+const page1 = (title, back, inner, nav) => {
+  const v = $('view');
   v.className = 'leisurec';
-  v.innerHTML = `<header class="top leisure"><div class="wrap"><a class="back" href="#track">Back to Tracking Success</a><h1>${span(k)}</h1></div></header>
-    <main class="wrap lesson"><div class="dots" id="dots"></div><div id="page"></div></main>
-    <div class="nav" id="nav"><div class="wrap"><button class="btn line" id="prev" type="button">Back</button><button class="btn teal" id="fwd" type="button">Next</button></div></div>`;
-  const a = () => { WEEKS[k] = WEEKS[k] || { a: {} }; return WEEKS[k].a; };
-  const set = (id, val) => { a()[id] = val; saveWeeks(); dots(); };
-  const dots = () => {
-    $('dots').innerHTML = cats.map((c, i) => `<button type="button" data-p="${i}" class="${filled(c, answers(k)) && (!c.optional || answers(k)[c.id]) ? 'done' : ''}" ${i === page ? 'aria-current="step"' : ''} aria-label="Question ${i + 1}: ${esc(c.name)}"><i></i></button>`).join('');
+  v.innerHTML = `<header class="top leisure"><div class="wrap"><a class="back" href="#track">${back}</a><h1>${title}</h1></div></header><main class="wrap lesson">${inner}</main>
+    <div class="nav" id="nav"><div class="wrap">${nav}</div></div>`;
+};
+/* A check-in written out as a message, ready to paste somewhere else. */
+const sheet = text => `<section><h2>Send it on</h2><p class="soft">Written out ready to paste into a message.</p><pre class="sheet" id="sheet">${esc(text)}</pre><button class="btn line" id="send" type="button">Copy the text</button></section>`;
+const wireSheet = () => {
+  $('send').onclick = async () => {
+    try { await navigator.clipboard.writeText($('sheet').textContent); $('send').textContent = 'Copied'; } catch (e) {
+      getSelection().selectAllChildren($('sheet')); $('send').textContent = 'Selected. Now choose Copy';
+    }
   };
-  const mark = (row, val, name) => `<div class="yn"><button type="button" data-r="${row}" data-v="1" aria-pressed="${val === 1}" aria-label="${esc(name)}: yes">${YES}</button><button type="button" data-r="${row}" data-v="0" aria-pressed="${val === 0}" aria-label="${esc(name)}: no">${NO}</button></div>`;
+};
+const persist = () => { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); };
+
+/* Daily check-in, all on one page. */
+function dayText(k) {
+  const d = DAYS[k], b = blockOf(k), y = v => v ? '✅' : '❌', goal = stepGoal(k), out = [];
+  if (b) out.push(`${daysApart(b.s, k) + 1}/56`, '');
+  out.push(`${aims(k).sleep} ${y(d.s)}`, `Food plan ${y(d.f)}`, `${goal} steps ${y(+d.n >= goal)} ${d.n}`);
+  TRACK.day.words.forEach(w => { const v = [].concat(d[w[0]] || []).map(x => x.trim()).filter(Boolean); if (v.length) out.push('', w[1], ...v.map(x => '- ' + x)); });
+  return out.join('\n');
+}
+function openDay(k) {
+  const d = () => (DAYS[k] = DAYS[k] || {}), cur = DAYS[k] || {}, b = blockOf(k), goal = stepGoal(k), next = addDays(k, 1), T = TRACK.day;
+  page1(k === today() ? 'Today' : longDay(k), 'Back to Tracking Success', `
+    <nav class="daynav" aria-label="Days"><a href="#d${addDays(k, -1)}">Day before</a>${next <= today() ? `<a href="#d${next}">Day after</a>` : ''}</nav>
+    <div id="page"><div class="form"><h2 tabindex="-1">${b ? `Day ${daysApart(b.s, k) + 1} of 56` : longDay(k)}</h2>
+      ${focusFor(k) ? `<p class="help">This week's focus: ${esc(focusFor(k))}</p>` : ''}
+      ${T.ticks.map(t => `<div class="mark"><div><b>${esc(t[2] === 'sleep' ? aims(k).sleep + ' of sleep' : t[1])}</b>${t[2] === 'sleep' ? '' : `<span>${esc(t[2])}</span>`}</div>${mark(t[0], cur[t[0]], t[1])}</div>${t[3] ? `<div class="under" id="note-${t[0]}" ${cur[t[0]] === 1 ? '' : 'hidden'}><input class="txt" type="text" maxlength="80" data-t="${t[0]}t" aria-label="${esc(t[3])}" placeholder="${esc(t[3])}" value="${esc(cur[t[0] + 't'] || '')}"></div>` : ''}`).join('')}
+      <div class="ff"><div><b>Steps</b><span id="stepsay"></span></div>${numField('n', cur.n, 'Steps', false, '0')}</div>
+      <div class="ff"><div><b>Weight, kg</b><span id="kgsay"></span></div>${numField('kg', cur.kg, 'Weight in kg', true, 'Optional')}</div>
+      ${T.words.map(w => `<h3>${esc(w[1])}</h3>` + Array.from({ length: w[2] }, (_, i) => `<input class="txt" type="text" maxlength="200" data-t="${w[0]}" data-n="${i}" aria-label="${esc(w[1])}${w[2] > 1 ? ' ' + (i + 1) : ''}" value="${esc([].concat(cur[w[0]] || [])[i] || '')}">`).join('')).join('')}
+      <p class="warn" id="warn" role="status"></p></div></div>`,
+    `<span></span><button class="btn teal" id="fwd" type="button">Save ${k === today() ? 'today' : 'this day'}</button>`);
+  const says = () => {
+    const n = (DAYS[k] || {}).n, kg = (DAYS[k] || {}).kg, met = n && +n >= goal;
+    $('stepsay').textContent = met ? `Goal of ${comma(goal)} met` : `Goal: ${comma(goal)}`;
+    $('stepsay').className = met ? 'met' : '';
+    $('kgsay').textContent = kg && !okKg(kg) ? 'Should be between 35 and 250' : 'Same time of day if you can';
+  };
+  const box = $('view').querySelector('.form');
+  box.onclick = e => {
+    const m = tapMark(e);
+    if (!m) return;
+    d()[m[0]] = m[1]; saveWeeks();
+    if ($('note-' + m[0])) $('note-' + m[0]).hidden = m[1] !== 1;
+  };
+  box.oninput = e => {
+    const el = e.target, t = el.dataset.t;
+    if (el.dataset.f) { d()[el.dataset.f] = cleanNum(el, el.dataset.f === 'kg'); says(); }
+    else if (el.dataset.n) { const a = [].concat(d()[t] || []); while (a.length <= +el.dataset.n) a.push(''); a[+el.dataset.n] = el.value; d()[t] = a; }
+    else d()[t] = el.value;
+    saveWeeks();
+  };
+  says();
+  $('fwd').onclick = async () => {
+    const gaps = dayGaps(k), kg = (DAYS[k] || {}).kg;
+    if (gaps.length || kg && !okKg(kg)) { $('warn').textContent = gaps.length ? 'Still to fill in: ' + gaps.join(', ').toLowerCase() + '.' : 'Check the weight. It should be between 35 and 250 kg.'; $('warn').scrollIntoView({ block: 'center' }); return; }
+    d().d = true;
+    /* A changed day can change a week that already has its score. */
+    allDone().filter(x => x >= monday(k)).forEach(award);
+    persist(); await saveWeeks();
+    const hit = ['s', 'f', 'h'].filter(t => DAYS[k][t] === 1).length + (+DAYS[k].n >= goal), n = dayRun(), all = dayFull(k), wd = monday(k);
+    $('nav').hidden = true;
+    $('view').querySelector('.daynav').hidden = true;
+    $('page').innerHTML = `<div class="win"><svg viewBox="0 0 100 100" aria-hidden="true">${gem({ cat: all ? 'pleasure' : 'leisure' }, true, false, b ? daysApart(b.s, k) + 1 : '')}</svg>
+        <h2 tabindex="-1">${all ? 'Every target met' : 'Checked in'}</h2><p>${hit} of 4 daily targets${DAYS[k].w === 1 ? ', and a workout done' : ''}.${n > 1 ? ` That's ${n} days in a row.` : ''}</p>
+        <div class="acts"><a class="btn teal" href="#track">Done</a>${dayOf(k).getDay() === 0 && !finished(wd) ? `<a class="btn line" href="#w${wd}">Weekly check-in</a>` : ''}</div></div>${saveNote ? `<p class="warn">${esc(saveNote)}</p>` : ''}${sheet(dayText(k))}`;
+    wireSheet(); scrollTo(0, 0);
+    $('page').querySelector('h2').focus({ preventScroll: true });
+  };
+}
+
+/* Sets up the next 8 weeks, or changes the block already running. */
+function openBlock() {
+  const t = today(), now = blockOf(t) || upcoming(), before = BLOCKS.filter(b => b !== now).pop();
+  const lastKg = Object.keys(DAYS).filter(k => okKg(DAYS[k].kg)).sort().pop();
+  const b = Object.assign({}, TRACK.start, before && { steps: before.steps, sleep: before.sleep, workouts: before.workouts }, !now && { kg: lastKg ? DAYS[lastKg].kg : '', steps: String(before ? stepGoal(t) : TRACK.start.steps) }, now);
+  const starts = Array.from({ length: 10 }, (_, i) => shift(thisWeek(), i - 7)).filter(k => !before || daysApart(before.s, k) >= 56);
+  if (now && !starts.includes(now.s)) starts.unshift(now.s);
+  const pick = now ? now.s : starts.includes(thisWeek()) ? thisWeek() : starts[0];
+  const hours = ['6 hours', '6 hours 30', '7 hours', '7 hours 30', '8 hours', '8 hours 30', '9 hours'];
+  const sel = (id, list, on) => `<select id="${id}">${list.map(x => `<option value="${esc(x[0])}" ${String(x[0]) === String(on) ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select>`;
+  page1(now ? 'Your 8 weeks' : 'Set up 8 weeks', 'Back to Tracking Success', `<div class="form">
+      <label class="lab" for="bs">First day</label>${sel('bs', starts.map(k => [k, longDay(k) + (k === thisWeek() ? ' (this week)' : '')]), pick)}
+      <p class="help">Blocks start on a Monday, so each week ends with a Sunday check-in. Pick an earlier Monday if you're already part way through.</p>
+      <div class="ff"><div><b>Start weight, kg</b><span>Leave blank if you'd rather not</span></div>${numField('kg', b.kg, 'Start weight in kg', true, 'Optional')}</div>
+      <div class="ff"><div><b>Daily step goal</b><span>You can change it each week</span></div>${numField('steps', b.steps, 'Daily step goal', false, '')}</div>
+      <label class="lab" for="bl">Sleep goal</label>${sel('bl', hours.map(x => [x, x]), b.sleep)}
+      <label class="lab" for="bw">Planned workouts a week</label>${sel('bw', [1, 2, 3, 4, 5, 6].map(x => [x, x]), b.workouts)}
+      <label class="lab" for="bg">What do you want from these 8 weeks?</label><textarea class="txt" id="bg" maxlength="200">${esc(b.goal || '')}</textarea>
+      <p class="warn" id="warn" role="status"></p></div>`,
+    `<span></span><button class="btn teal" id="fwd" type="button">${now ? 'Save changes' : 'Start'}</button>`);
+  const f = id => $('view').querySelector(`[data-f="${id}"]`);
+  $('view').querySelector('.form').oninput = e => { if (e.target.dataset.f) cleanNum(e.target, e.target.dataset.f === 'kg'); };
+  $('fwd').onclick = async () => {
+    const kg = f('kg').value, steps = +f('steps').value;
+    if (kg && !okKg(kg) || !(steps >= 500 && steps <= 60000)) { $('warn').textContent = kg && !okKg(kg) ? 'The start weight should be between 35 and 250 kg.' : 'The step goal should be between 500 and 60,000.'; return; }
+    BLOCKS = BLOCKS.filter(x => x !== now).concat({ s: $('bs').value, kg, steps: String(steps), sleep: $('bl').value, workouts: +$('bw').value, goal: $('bg').value.trim() }).sort((x, y) => x.s < y.s ? -1 : 1);
+    persist(); await saveWeeks(); location.hash = 'track';
+  };
+}
+
+/* Weekly check-in: the week in numbers, a few questions, then the score. */
+function weekText(k) {
+  const b = blockOf(k), w = WEEKS[k], n = b ? weeksApart(b.s, k) + 1 : 0, avg = number('kg', k), out = [];
+  const add = (h, v) => out.push(`*${h}:*${String(v).includes('\n') || String(v).length > 24 ? '\n' : ' '}${v}`, '');
+  out.push(`*Sunday check-in${n ? ` ${n}/8` : ''}*`, '');
+  if (b && okKg(b.kg)) add('Start weight', +b.kg + 'kg');
+  if (avg) add(n ? `Week ${n} average weight` : 'Average weight', avg + 'kg');
+  if (b && okKg(b.kg) && avg) { const c = Math.round((avg - b.kg) * 100) / 100; add('Difference from start', c ? `${Math.abs(c)}kg ${c < 0 ? 'down' : 'up'}` : 'level'); }
+  const last = number('kg', shift(k, -1));
+  if (n > 1 && avg && last) { const c = Math.round((avg - last) * 100) / 100; add('Difference from last week', c ? `${Math.abs(c)}kg ${c < 0 ? 'down' : 'up'}` : 'level'); }
+  add('Food plan ticks', number('c9', k) + '/7');
+  if (number('av', k)) add(n ? `Average week ${n} steps` : 'Average steps', number('av', k));
+  add('Sleep ticks', number('c10', k) + '/7');
+  add('Workout ticks', number('c1', k) + '/' + planned(k));
+  TRACK.words.forEach(x => { if ((w[x[0]] || '').trim()) add(x[1], w[x[0]].trim()); });
+  if ((w.focus || '').trim()) add(n && n < 8 ? `My ONE focus for week ${n + 1}` : TRACK.focus, w.focus.trim());
+  return out.join('\n').trim();
+}
+function openWeek(k, results) {
+  const asks = TRACK.cats.filter(c => c.type !== 'count'), pages = ['sum', ...asks, 'words', 'next'];
+  const names = pages.map(p => p.name || { sum: 'Your week in numbers', words: 'Looking back', next: 'Next week' }[p]), b = blockOf(k);
+  let page = 0;
+  page1(b ? `Week ${weeksApart(b.s, k) + 1} of 8` : span(k), 'Back to Tracking Success', '<div class="dots" id="dots"></div><div id="page"></div>',
+    '<button class="btn line" id="prev" type="button">Back</button><button class="btn teal" id="fwd" type="button">Next</button>');
+  const rec = () => (WEEKS[k] = WEEKS[k] || { a: {}, v: 2 });
+  const sumOk = () => TRACK.numbers.every(n => numOk(n, number(n[0], k)));
+  const has = p => p === 'sum' ? sumOk() : p === 'words' ? TRACK.words.some(x => rec0()[x[0]]) : p === 'next' ? !!rec0().focus : filled(p, k);
+  const rec0 = () => WEEKS[k] || {};
+  const dots = () => { $('dots').innerHTML = pages.map((p, i) => `<button type="button" data-p="${i}" class="${has(p) ? 'done' : ''}" ${i === page ? 'aria-current="step"' : ''} aria-label="Page ${i + 1}: ${esc(names[i])}"><i></i></button>`).join(''); };
+  /* An older week becomes a new-style one the first time it is changed. */
+  const put = (id, val) => { const r = rec(); r.v = 2; r.a[id] = val; saveWeeks(); dots(); };
+  const word = (id, val) => { const r = rec(); r[id] = val; saveWeeks(); dots(); };
   const show = (n, move) => {
-    page = n; typeKey = null; dots();
-    const c = cats[n], box = $('page'), cur = answers(k)[c.id];
-    box.innerHTML = `<h2 tabindex="-1">${esc(c.q)}</h2><p class="help">${esc(c.help)}</p><div class="ask"></div><p class="warn" id="warn" role="status"></p>`;
-    const ask = box.querySelector('.ask');
-    if (c.type === 'marks') {
-      const vals = cur || [], bon = answers(k)[c.id + 'b'] || [];
-      ask.innerHTML = c.rows.map((r, i) => `<div class="mark"><div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>${mark(i, vals[i], r[0])}</div>`).join('') +
-        (c.bonus ? `<h3>${esc(c.bonus.title)}</h3><p class="help">${esc(c.bonus.help)}</p>` + Array.from({ length: c.bonus.n }, (_, i) => `<div class="mark"><input type="text" maxlength="60" data-n="${i}" aria-label="Bonus workout ${i + 1}" placeholder="${esc(c.bonus.hint)}" value="${esc((bon[i] || [])[1] || '')}">${mark('b' + i, (bon[i] || [])[0], 'Bonus workout ' + (i + 1))}</div>`).join('') : '');
-      const bonus = (i, at, val) => { const b = Array.from({ length: c.bonus.n }, (_, j) => (answers(k)[c.id + 'b'] || [])[j] || [null, '']); b[i] = b[i].slice(); b[i][at] = val; set(c.id + 'b', b); };
-      ask.onclick = e => {
-        const b = e.target.closest('[data-r]');
-        if (!b) return;
-        const val = b.getAttribute('aria-pressed') === 'true' ? null : +b.dataset.v, r = b.dataset.r;
-        b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', val !== null && +x.dataset.v === val));
-        if (r[0] === 'b') return bonus(+r.slice(1), 0, val);
-        const now = c.rows.map((_, i) => { const x = (answers(k)[c.id] || [])[i]; return x === undefined ? null : x; });
-        now[r] = val; set(c.id, now);
+    page = n; dots();
+    const p = pages[n], box = $('page');
+    if (p === 'sum') {
+      const days = weekDays(k).filter(dayDone).length;
+      box.innerHTML = `<h2 tabindex="-1">Your week in numbers</h2><p class="help">${span(k)}. ${days ? `Filled in from ${days === 7 ? 'all 7' : days} daily check-in${days === 1 ? '' : 's'}. Type over anything that isn't right.` : 'No daily check-ins this week, so type the numbers in.'}</p>
+        <div class="form">${TRACK.numbers.map(x => { const v = number(x[0], k); return `<div class="ff"><div><b>${esc(x[1])}</b><span>${esc(x[0] === 'c1' ? planned(k) + ' planned' : x[0] === 'c3' ? 'Goal: ' + comma(stepGoal(k)) + ' a day' : x[2])}</span></div>${numField(x[0], v, x[1], !!x[6], x[5] ? 'Optional' : '')}</div>`; }).join('')}</div><p class="warn" id="warn" role="status"></p>`;
+      box.oninput = e => {
+        const x = TRACK.numbers.find(q => q[0] === e.target.dataset.f), v = cleanNum(e.target, !!x[6]), auto = fromDays(x[0], k);
+        put(x[0], v === '' || auto !== null && +v === auto ? null : v);
+        const now = v === '' ? auto : +v;
+        $('warn').textContent = v !== '' && !numOk(x, now) ? `${x[1]} should be between ${x[3]} and ${comma(x[4])}.` : v === '' && auto !== null ? `Back to ${comma(auto)}, worked out from your days.` : '';
       };
-      ask.oninput = e => { if (e.target.dataset.n) bonus(+e.target.dataset.n, 1, e.target.value); };
-    } else if (c.type === 'pick') {
-      ask.innerHTML = `<div class="mcq">${c.opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${cur === i}">${esc(o[0])}</button>`).join('')}</div>`;
-      ask.onclick = e => { const b = e.target.closest('[data-i]'); if (b) { press1(ask, +b.dataset.i); set(c.id, +b.dataset.i); } };
+      box.onclick = null;
+    } else if (p === 'words' || p === 'next') {
+      const list = p === 'words' ? TRACK.words : [['focus', TRACK.focus]];
+      box.innerHTML = `<h2 tabindex="-1">${names[n]}</h2><p class="help">${p === 'words' ? 'A line or two each. Leave any you like.' : "It shows at the top of every day's check-in."}</p><div class="form">${list.map(x => `<label class="lab" for="t-${x[0]}">${esc(x[1])}</label><textarea class="txt" id="t-${x[0]}" data-w="${x[0]}" maxlength="600">${esc(rec0()[x[0]] || '')}</textarea>`).join('')}
+        ${p === 'next' ? `<div class="ff"><div><b>Daily step goal for next week</b><span>This week it was ${comma(stepGoal(k))}</span></div>${numField('next', rec0().next || stepGoal(k), 'Daily step goal for next week', false, '')}</div>` : ''}</div><p class="warn" id="warn" role="status"></p>`;
+      box.oninput = e => { if (e.target.dataset.w) word(e.target.dataset.w, e.target.value); else word('next', cleanNum(e.target, false)); };
+      box.onclick = null;
     } else {
-      const one = c.max < 10, keys = one ? Array.from({ length: c.max + 1 }, (_, i) => String(i)) : ['1', '2', '3', '4', '5', '6', '7', '8', '9', c.dec ? '.' : 'Clear', '0', 'Delete'];
-      ask.innerHTML = `<div class="keypad"><p class="readout" aria-live="polite"></p><div class="numkeys${one ? ' four' : ''}">${keys.map(x => `<button type="button" data-k="${x}" ${x.length > 1 ? 'class="word"' : ''}${x === '.' ? ' aria-label="Decimal point"' : ''}>${x}</button>`).join('')}</div></div>`;
-      const draw = () => {
-        const t = answers(k)[c.id] || '';
-        ask.querySelector('.readout').innerHTML = t ? `<b>${esc(c.dec ? t : Number(t).toLocaleString('en-GB'))}</b> ${c.unit[+t === 1 ? 0 : 1]}` : `<b class="none">0</b> ${c.unit[1]}`;
-        if (one) ask.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === t));
-        const al = c.atLeast, w = al && t && +answers(k)[al[0]] > 0 && +t < al[1] ? al[2] : c.min && t && !filled(c, answers(k)) ? `That should be between ${c.min} and ${c.max} ${c.unit[1]}.` : '';
-        $('warn').textContent = w;
+      const cur = answers(k)[p.id];
+      box.innerHTML = `<h2 tabindex="-1">${esc(p.q)}</h2><p class="help">${esc(p.help)}</p>` + (p.type === 'marks'
+        ? p.rows.map((r, i) => `<div class="mark"><div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>${mark(i, (cur || [])[i], r[0])}</div>`).join('')
+        : `<div class="mcq">${p.opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${cur === i}">${esc(o[0])}</button>`).join('')}</div>`) + '<p class="warn" id="warn" role="status"></p>';
+      box.oninput = null;
+      box.onclick = e => {
+        const c = e.target.closest('[data-i]'), m = tapMark(e);
+        if (c) { press1(box, +c.dataset.i); put(p.id, +c.dataset.i); }
+        if (m) { const v = p.rows.map((_, i) => { const x = (answers(k)[p.id] || [])[i]; return x === undefined ? null : x; }); v[m[0]] = m[1]; put(p.id, v); }
       };
-      typeKey = x => {
-        let t = answers(k)[c.id] || '';
-        if (x === 'Clear') t = '';
-        else if (x === 'Delete') t = t.slice(0, -1);
-        else if (one) t = x;
-        else if (x === '.') { if (c.dec && t && !t.includes('.')) t += '.'; }
-        else if (t.includes('.') ? t.split('.')[1].length < 1 : t.length < String(c.max).length) t = (t === '0' ? '' : t) + x;
-        if (one && !/^\d$/.test(x) && t) t = '';
-        if (one && t && +t > c.max) return;
-        set(c.id, t); draw();
-      };
-      ask.onclick = e => { const b = e.target.closest('[data-k]'); if (b) typeKey(b.dataset.k); };
-      draw();
     }
     $('prev').style.visibility = n ? '' : 'hidden';
-    $('fwd').textContent = n === cats.length - 1 ? 'See my score' : 'Next';
+    $('fwd').textContent = n === pages.length - 1 ? 'See my score' : 'Next';
     if (move) { scrollTo(0, 0); box.querySelector('h2').focus({ preventScroll: true }); }
   };
   const end = async () => {
-    const gap = missing(k)[0];
-    if (gap) {
-      show(cats.indexOf(gap), true);
-      $('warn').textContent = gap.optional ? `That should be between ${gap.min} and ${gap.max} ${gap.unit[1]}.` : `Answer this one to get your score. ${missing(k).length === 1 ? "It's the last one" : missing(k).length + ' still to go'}.`;
-      return;
-    }
-    const w = WEEKS[k], had = (w.r || []).slice();
-    w.f = true;
+    const gap = pages.findIndex(p => (p === 'sum' || p.type) && !has(p)), nx = rec0().next;
+    if (gap >= 0) { show(gap, true); const bad = TRACK.numbers.filter(n => !numOk(n, number(n[0], k))).map(n => n[1].toLowerCase()); $('warn').textContent = pages[gap] === 'sum' ? 'Still to fill in or check: ' + bad.join(', ') + '.' : 'Answer this one to get your score.'; return; }
+    if (nx && !(+nx >= 500 && +nx <= 60000)) { $('warn').textContent = 'The step goal should be between 500 and 60,000.'; return; }
+    const w = rec(), had = (w.r || []).slice();
+    w.f = true; w.v = 2;
     /* A change here can alter later streaks, so their gems are checked too. */
     allDone().filter(x => x >= k).forEach(award);
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    await saveWeeks();
+    persist(); await saveWeeks();
     outcome((w.r || []).filter(id => !had.includes(id)));
   };
   const outcome = fresh => {
-    typeKey = null;
-    const s = score(k), pct = p => p.s === null ? 'Skipped' : Math.round(p.s * 100) + '%';
-    const gems = fresh.length ? fresh : WEEKS[k].r || [];
+    const s = score(k), pct = p => p.s === null ? 'Skipped' : Math.round(p.s * 100) + '%', gems = fresh.length ? fresh : WEEKS[k].r || [];
+    const avg = number('kg', k), last = number('kg', shift(k, -1)) || (b && b.s === k && okKg(b.kg) ? +b.kg : null), moved = avg && last ? Math.round((avg - last) * 100) / 100 : null;
     $('dots').hidden = $('nav').hidden = true;
+    $('page').onclick = $('page').oninput = null;
     $('page').innerHTML = `<div class="score"><div class="plate">${dial(s.total)}</div><div><h2 tabindex="-1">${esc(bandOf(s.total))}</h2>
         <p>${s.parts.filter(p => won(p.c, k)).length} of ${s.parts.length} categories were a success.</p>
-        <p class="soft">${Math.round(s.base)} from your answers${s.extra ? `, ${s.extra} for bonus workouts` : ''}${s.steady ? `, ${s.steady} for consistency` : ''}.${s.base + s.extra + s.steady > 100 ? ' The score stops at 100.' : ''}</p></div></div>
+        <p class="soft">${Math.round(s.base)} from your answers${s.extra ? `, ${s.extra} for bonus workouts` : ''}${s.steady ? `, ${s.steady} for consistency` : ''}.${s.base + s.extra + s.steady > 100 ? ' The score stops at 100.' : ''}</p>
+        ${moved !== null ? `<p>Average weight: ${kgText(avg)}, ${moved ? Math.abs(moved) + ' kg ' + (moved < 0 ? 'down' : 'up') : 'level'} ${b && b.s === k ? 'from your start weight' : 'on last week'}.${moved > -.5 && moved < .5 ? ' ' + esc(TRACK.flat) : ''}</p>` : ''}</div></div>
       ${saveNote ? `<p class="warn">${esc(saveNote)}</p>` : ''}
       ${gems.length ? `<section><h2>${fresh.length ? 'Gems you just won' : 'Gems from this week'}</h2><ul class="gems big">${gems.map(id => `<li>${reward(id)}<b>${esc(parse(id).c.name)}</b><span>${esc(rewardName(id))}</span></li>`).join('')}</ul></section>` : ''}
       <section><h2>How it broke down</h2><div class="rows">${s.parts.map(p => { const ok = won(p.c, k), n = ok ? streak(p.c, k) : 0; return `<div class="row">${medal(p.c, ok, n)}<div><b>${esc(p.c.name)}</b><span>${ok ? 'Success' : ok === null ? 'Left out of the score' : 'Success is: ' + esc(p.c.win.charAt(0).toLowerCase() + p.c.win.slice(1))}${n > 1 ? ', ' + wk(n) + ' running' : ''}</span></div><b class="pct">${pct(p)}</b></div>`; }).join('')}</div></section>
-      ${trends()}<div class="acts"><a class="btn teal" href="#track">Done</a><button class="btn line" id="edit" type="button">Change my answers</button></div>`;
+      ${legacy(k) ? '' : sheet(weekText(k))}${trends()}<div class="acts"><a class="btn teal" href="#track">Done</a><button class="btn line" id="edit" type="button">Change my answers</button></div>`;
     wireCharts($('page'));
+    if (!legacy(k)) wireSheet();
     $('edit').onclick = () => { $('dots').hidden = $('nav').hidden = false; show(0, true); };
     scrollTo(0, 0);
     $('page').querySelector('h2').focus({ preventScroll: true });
   };
-  $('dots').onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.p, true); };
+  $('dots').onclick = e => { const t = e.target.closest('button'); if (t) show(+t.dataset.p, true); };
   $('prev').onclick = () => show(page - 1, true);
-  $('fwd').onclick = () => page < cats.length - 1 ? show(page + 1, true) : end();
-  if (results && finished(k)) outcome([]); else show(Math.max(0, finished(k) ? 0 : cats.indexOf(missing(k)[0])));
+  $('fwd').onclick = () => page < pages.length - 1 ? show(page + 1, true) : end();
+  if (results && finished(k)) outcome([]); else show(0);
 }
-addEventListener('keydown', e => {
-  if (!open || !typeKey || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^[\d.]$/.test(e.key)) typeKey(e.key);
-  else if (e.key === 'Backspace') typeKey('Delete');
-});
 
 /* Lesson view: four reading pages, one timed practice, then words and sources. */
 let tick = null;
@@ -977,11 +1211,12 @@ function route() {
   const l = LESSONS.find(x => '#' + ref(x) === location.hash);
   /* #w2026-12-21 opens that week's check-in, and an r on the end opens its score. */
   const w = TRACK && location.hash.match(/^#w(\d{4}-\d\d-\d\d)(r?)$/), week = w && w[1] <= thisWeek() && dayOf(w[1]).getDay() === 1;
-  typeKey = null;
-  tab = l ? l.cat : location.hash === '#b' ? 'pleasure' : TRACK && (w || location.hash === '#track') ? 'track' : 'leisure';
-  $('home').hidden = !!(l || week);
-  $('view').hidden = !(l || week);
-  if (l) openLesson(l); else if (week) openWeek(w[1], !!w[2]); else { $('view').innerHTML = ''; drawHome(); }
+  /* #d2026-12-28 opens that day's check-in, #block the 8-week set-up. */
+  const d = TRACK && location.hash.match(/^#d(\d{4}-\d\d-\d\d)$/), day = d && d[1] <= today() && ymd(dayOf(d[1])) === d[1], plan = TRACK && location.hash === '#block';
+  tab = l ? l.cat : location.hash === '#b' ? 'pleasure' : TRACK && (w || d || plan || location.hash === '#track') ? 'track' : 'leisure';
+  $('home').hidden = !!(l || week || day || plan);
+  $('view').hidden = !(l || week || day || plan);
+  if (l) openLesson(l); else if (week) openWeek(w[1], !!w[2]); else if (day) openDay(d[1]); else if (plan) openBlock(); else { $('view').innerHTML = ''; drawHome(); }
   scrollTo(0, 0);
 }
 
@@ -1066,8 +1301,8 @@ addEventListener('keydown', e => {
 });
 $('lock').onclick = () => {
   stop();
-  open = false; CATS = {}; LESSONS = []; TICKETS = null; TRACK = null; typeKey = null;
-  writing.then(() => { if (!open) { WEEKS = {}; trackKey = null; } });
+  open = false; CATS = {}; LESSONS = []; TICKETS = null; TRACK = null;
+  writing.then(() => { if (!open) { WEEKS = {}; DAYS = {}; BLOCKS = []; trackKey = null; } });
   $('ring').innerHTML = $('lists').innerHTML = $('tix').innerHTML = $('view').innerHTML = $('track').innerHTML = '';
   $('next').textContent = '';
   $('home').hidden = $('view').hidden = true;
